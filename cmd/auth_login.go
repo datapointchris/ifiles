@@ -3,6 +3,7 @@ package cmd
 import (
 	"errors"
 	"fmt"
+	"net/http"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -83,10 +84,7 @@ nobody should have to type.`,
 		// both proves the token works and reveals a source name.
 		sources, err := client.Sources(ctx)
 		if err != nil {
-			if filebrowser.IsUnauthorized(err) {
-				return fmt.Errorf("%s rejected the token; mint a new one in the web UI under Settings", url)
-			}
-			return err
+			return loginError(url, err)
 		}
 		if len(sources) == 0 {
 			return fmt.Errorf("%s reports no sources for this account", url)
@@ -112,6 +110,26 @@ nobody should have to type.`,
 		infof(cmd, "Config: %s", cfg.Path())
 		return nil
 	},
+}
+
+// loginError names what the server said about the token, and gives the remedy
+// only for the answer that proves it. A 401 is the token rejected, so minting a
+// new one is the fix. A 403 means the server accepted the token and refused the
+// action: with no message it is the permission middleware, and with one it is a
+// handler explaining itself, whose sentence is the whole answer. Advice to mint a
+// new token fits neither.
+func loginError(url string, err error) error {
+	if filebrowser.IsUnauthorized(err) {
+		return fmt.Errorf("%s rejected the token; mint a new one in the web UI under Settings", url)
+	}
+	if filebrowser.IsMissingPermission(err) {
+		return fmt.Errorf(`%s accepted the token and refused the request for a missing permission; API access needs the account's "api" permission, which an admin grants in the web UI under Settings, User Management`, url)
+	}
+	var apiErr *filebrowser.APIError
+	if errors.As(err, &apiErr) && apiErr.Status == http.StatusForbidden && apiErr.Message != "" {
+		return fmt.Errorf("%s accepted the token and refused the request: %s", url, apiErr.Message)
+	}
+	return err
 }
 
 // chooseSource records which source later commands address. With one source the

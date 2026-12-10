@@ -99,13 +99,15 @@ func TestSourcesRequestPath(t *testing.T) {
 func TestUnauthorizedIsRecognised(t *testing.T) {
 	t.Parallel()
 
-	for _, status := range []int{http.StatusUnauthorized, http.StatusForbidden} {
+	// A 403 is the server accepting the token and refusing the action, so reading
+	// it as a rejected token would send the user to mint one that changes nothing.
+	for status, want := range map[int]bool{http.StatusUnauthorized: true, http.StatusForbidden: false} {
 		backend := &recordingServer{status: status, body: `{"message":"unauthorized"}`}
 		client := newRecordingClient(t, backend)
 
 		_, err := client.Sources(context.Background())
-		if !IsUnauthorized(err) {
-			t.Errorf("IsUnauthorized(%v) = false for status %d, want true", err, status)
+		if got := IsUnauthorized(err); got != want {
+			t.Errorf("IsUnauthorized(%v) = %v for status %d, want %v", err, got, status, want)
 		}
 	}
 }

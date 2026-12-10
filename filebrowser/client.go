@@ -136,11 +136,11 @@ func IsConflict(err error) bool { return statusIs(err, http.StatusConflict) }
 // anything is missing.
 func IsBadRequest(err error) bool { return statusIs(err, http.StatusBadRequest) }
 
-// IsUnauthorized reports whether the token was rejected, which for a long-lived
-// API token almost always means it expired and needs re-minting.
-func IsUnauthorized(err error) bool {
-	return statusIs(err, http.StatusUnauthorized) || statusIs(err, http.StatusForbidden)
-}
+// IsUnauthorized reports whether the server rejected the token, which it says
+// with a 401. For a long-lived API token that almost always means it expired and
+// needs re-minting. A 403 is not this: the server accepted the token and refused
+// the action, for one of the reasons IsMissingPermission sorts out.
+func IsUnauthorized(err error) bool { return statusIs(err, http.StatusUnauthorized) }
 
 // IsMissingPermission reports whether the server accepted the token and refused
 // the action because the account lacks a permission.
