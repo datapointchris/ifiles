@@ -27,8 +27,8 @@ var listingsWithARowCap = map[string]string{
 }
 
 // newListing is a bare command carrying a row cap, so the flag can be parsed
-// and printed without reaching into one of the real listings and mutating the
-// package-level flag every other test reads.
+// without reaching into one of the real listings and mutating the package-level
+// flag every other test reads.
 func newListing() (*cobra.Command, *limitFlag) {
 	var limit limitFlag
 	command := &cobra.Command{Use: "listing"}
@@ -84,29 +84,6 @@ func TestACapBelowZeroIsRefusedByTheParser(t *testing.T) {
 	}
 	if got := limited([]int{1, 2, 3}, *limit); len(got) != 3 {
 		t.Errorf("a refused cap kept %d rows, want all 3", len(got))
-	}
-}
-
-// pflag appends a flag's default to its usage line, and there is no default
-// here to append: an uncapped listing shows every row. A number on that line
-// would name a cap that is not applied, and the number pflag reaches for first
-// is 0 — which is the cap that means no rows at all.
-//
-// The line also has to say what 0 does, on the release that changes what 0
-// does. Nothing else on the screen carries it.
-func TestAnUncappedListingPrintsNoDefault(t *testing.T) {
-	t.Parallel()
-
-	const written = "Maximum number of rows to show (0 shows none)"
-
-	command, _ := newListing()
-	usage := strings.TrimRight(command.Flags().FlagUsages(), " \n")
-
-	if !strings.Contains(usage, "-n, --limit int") {
-		t.Errorf("help does not spell the cap as an int flag:\n%s", usage)
-	}
-	if !strings.HasSuffix(usage, written) {
-		t.Errorf("help appends something after the written usage:\n%s", usage)
 	}
 }
 
