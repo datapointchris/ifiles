@@ -2,9 +2,7 @@ package cmd
 
 import (
 	"bufio"
-	"errors"
 	"fmt"
-	"path"
 
 	"github.com/spf13/cobra"
 
@@ -50,13 +48,6 @@ UI's per-account setting.`,
 		defer cancel()
 
 		listing, err := client.List(ctx, remotePath)
-		var notDir *filebrowser.NotADirectoryError
-		if errors.As(err, &notDir) {
-			// -a goes with -l because the file may be hidden, and -l alone would
-			// list the directory without it.
-			return fmt.Errorf("%s is a file; `ifiles list %s -la` shows its size and modification time",
-				notDir.Path, path.Dir(notDir.Path))
-		}
 		if err != nil {
 			return err
 		}
