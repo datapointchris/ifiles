@@ -41,14 +41,14 @@ Anything that leaves the process goes through one named function. That function 
 the token, a header or a test stub attaches, once.
 
 - **HTTP.** `filebrowser.Client.newRequest` builds every request, and it is the only place
-  the token is set. `Client.do` issues every JSON call: it encodes the body, reads the
-  response, and turns a 4xx or 5xx into an `APIError`. Three methods call `c.http.Do`
-  themselves, each on a request `newRequest` built:
+  the token is set. `responseError` turns a 4xx or 5xx into an `APIError` for all of them.
+  `Client.do` issues every JSON call: it encodes the body and decodes the response. Three
+  methods call `c.http.Do` themselves, each on a request `newRequest` built:
   - `putChunk` sends a raw byte body with the chunk headers, and runs on a detached
     context so a cancellation can pause before it aborts.
   - `Download` hands the open response body to the caller to stream, which `do` would
     read whole.
-  - `Health` reads only the status.
+  - `Health` leaves the body of a healthy answer unread.
 
   No other code calls `c.http.Do`, and nothing outside `filebrowser` makes a request.
 - **The OS keyring** is reached only through `auth.osKeyring`, behind the

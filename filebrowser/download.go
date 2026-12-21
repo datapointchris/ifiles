@@ -92,16 +92,9 @@ func (c *Client) Download(ctx context.Context, req DownloadRequest) (*Download, 
 		return nil, err
 	}
 
-	if resp.StatusCode >= 400 {
-		payload, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+	if err := responseError(resp, http.MethodGet, "/resources/download", query); err != nil {
 		_ = resp.Body.Close()
-		return nil, &APIError{
-			Status:   resp.StatusCode,
-			Method:   http.MethodGet,
-			Path:     "/resources/download",
-			Message:  errorMessage(payload),
-			Resource: resourceOf(query),
-		}
+		return nil, err
 	}
 
 	return &Download{

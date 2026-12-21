@@ -63,8 +63,5 @@ func (c *Client) Health(ctx context.Context) error {
 	}
 	defer func() { _ = resp.Body.Close() }()
 
-	if resp.StatusCode >= 400 {
-		return &APIError{Status: resp.StatusCode, Method: http.MethodGet, Path: "/health"}
-	}
-	return nil
+	return responseError(resp, http.MethodGet, "/health", nil)
 }

@@ -201,24 +201,48 @@ func (c *Client) do(ctx context.Context, method, path string, query url.Values, 
 	}
 	defer func() { _ = resp.Body.Close() }()
 
+	if err := responseError(resp, method, path, query); err != nil {
+		return err
+	}
 	payload, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return err
-	}
-
-	if resp.StatusCode >= 400 {
-		return &APIError{
-			Status:   resp.StatusCode,
-			Method:   method,
-			Path:     path,
-			Message:  errorMessage(payload),
-			Resource: resourceOf(query),
-		}
 	}
 	if out == nil || len(payload) == 0 {
 		return nil
 	}
 	return json.Unmarshal(payload, out)
+}
+
+// maxErrorBody bounds how much of a refusal's body is read. The server's error
+// envelope is a sentence, so anything longer is a proxy's error page.
+const maxErrorBody = 4096
+
+// responseError is the [APIError] for a response that refused its request, or
+// nil for one that did not, whose body it leaves unread. Every request path
+// calls it, so a status, message and resource mean the same thing on each.
+//
+// method, path and query are the ones handed to newRequest. The route in
+// resp.Request also carries the server's base path and the API prefix.
+//
+// A body that cannot be read returns the read error. Left empty instead, it
+// would turn a 403 into the one IsMissingPermission reads as a missing
+// permission.
+func responseError(resp *http.Response, method, path string, query url.Values) error {
+	if resp.StatusCode < 400 {
+		return nil
+	}
+	payload, err := io.ReadAll(io.LimitReader(resp.Body, maxErrorBody))
+	if err != nil {
+		return err
+	}
+	return &APIError{
+		Status:   resp.StatusCode,
+		Method:   method,
+		Path:     path,
+		Message:  errorMessage(payload),
+		Resource: resourceOf(query),
+	}
 }
 
 // errorMessage pulls the message out of FileBrowser's error envelope, falling

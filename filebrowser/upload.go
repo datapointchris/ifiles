@@ -169,24 +169,17 @@ func (c *Client) putChunk(ctx context.Context, chunk []byte, req UploadRequest, 
 	}
 	defer func() { _ = resp.Body.Close() }()
 
-	payload, readErr := io.ReadAll(io.LimitReader(resp.Body, 4096))
-	if readErr != nil {
-		return readErr
-	}
-
-	switch {
-	case resp.StatusCode == statusGracefulPause:
+	// Asked first, because a graceful pause is a status in the 4xx range and not
+	// a refusal.
+	if resp.StatusCode == statusGracefulPause {
 		return fmt.Errorf("%w: resume from offset %d", ErrUploadPaused, offset)
-	case resp.StatusCode >= 400:
-		return &APIError{
-			Status:   resp.StatusCode,
-			Method:   http.MethodPost,
-			Path:     "/resources",
-			Message:  errorMessage(payload),
-			Resource: resourceOf(query),
-		}
 	}
-	return nil
+	if err := responseError(resp, http.MethodPost, "/resources", query); err != nil {
+		return err
+	}
+	// Reading the short reply through lets the connection carry the next chunk.
+	_, err = io.Copy(io.Discard, resp.Body)
+	return err
 }
 
 // pauseUpload tells the server to keep the partial file if the in-flight chunk
