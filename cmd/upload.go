@@ -45,7 +45,8 @@ middle of an old upload.`,
   ifiles upload video.mkv /media/new.mkv  under a different name
   ifiles upload ~/photos /backup          a whole tree, recursively
   ifiles upload big.iso --chunk-size 8MiB smaller chunks over a flaky link`,
-	Args: cobra.RangeArgs(1, 2),
+	Args:              cobra.RangeArgs(1, 2),
+	ValidArgsFunction: completeLocalThenRemote,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		client, cfg, err := newClient()
 		if err != nil {

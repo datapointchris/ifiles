@@ -40,7 +40,8 @@ when the recipient downloads it.`,
 	Example: `  ifiles shares create /photos/wedding
   ifiles shares create /docs/contract.pdf --expires 7d --password
   ifiles shares create /media/talk.mp4 --expires 24h --downloads 1`,
-	Args: cobra.ExactArgs(1),
+	Args:              cobra.ExactArgs(1),
+	ValidArgsFunction: completeRemotePath,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		client, _, err := newClient()
 		if err != nil {

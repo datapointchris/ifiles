@@ -129,7 +129,7 @@ payload length happens to be a multiple of three.
 ## Shell completion
 
 Remote paths complete over the API, so `ifiles __complete download /pho` is a real request made
-by a fresh process on every Tab. Three things about that are not guessable:
+by a fresh process on every Tab. Four things about that are not guessable:
 
 - **A candidate must keep the directory prefix exactly as typed.** Bash filters the
   returned list through `compgen -W ... -- "$cur"` and zsh through `_describe`, so
@@ -144,8 +144,10 @@ by a fresh process on every Tab. Three things about that are not guessable:
   Init functions run in filename order, so `complete.go` runs before `download.go`, `root.go`,
   `shares_create.go` and `upload.go` have created the flags to attach to. `mustCompleteFlag` panics rather than
   discarding cobra's error, so a renamed flag fails on the first run instead of silently
-  completing nothing. Assigning `ValidArgsFunction` centrally *is* safe — command variables
-  are constructed before any init runs.
+  completing nothing.
+- **Each command declares its positional completer beside its `Args`**, as the
+  `ValidArgsFunction` field of its own definition. A command that leaves it unset falls back
+  to the shell's local file names, which is wrong for any remote path, URL or hash.
 
 Listings are cached for `completion.DefaultTTL` under `XDG_CACHE_HOME`. Cache, not state:
 losing it costs one request, which is what distinguishes it from the resume offsets.

@@ -36,7 +36,8 @@ it still resolves, and 404s for whoever was sent it.`,
 	Example: `  ifiles shares list
   ifiles shares list /photos
   ifiles shares list --json`,
-	Args: cobra.MaximumNArgs(1),
+	Args:              cobra.MaximumNArgs(1),
+	ValidArgsFunction: completeRemotePath,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		client, _, err := newClient()
 		if err != nil {

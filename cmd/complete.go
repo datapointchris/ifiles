@@ -83,6 +83,15 @@ func completeLocalThenRemote(cmd *cobra.Command, args []string, toComplete strin
 	}
 }
 
+// completeQueryThenRemoteDirectory completes `search <query> [path]`. The query is
+// free text with nothing to offer, and the path is the subtree to search.
+func completeQueryThenRemoteDirectory(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
+	if len(args) != 1 {
+		return nil, cobra.ShellCompDirectiveNoFileComp
+	}
+	return completeRemote(cmd, toComplete, directoriesOnly)
+}
+
 func completeRemote(cmd *cobra.Command, toComplete string, filter entryFilter) ([]string, cobra.ShellCompDirective) {
 	typedDir, _ := path.Split(toComplete)
 	items, err := completionListing(cmd, filebrowser.CleanPath(typedDir))
@@ -268,21 +277,5 @@ func mustCompleteFlag(cmd *cobra.Command, flag string, fn cobra.CompletionFunc) 
 }
 
 func init() {
-	// Assigning the argument completers is safe here whatever the init order,
-	// because every command variable is fully constructed before any init runs.
-	// One place for the whole positional surface means what completes where can be
-	// read without opening eight files.
-	downloadCmd.ValidArgsFunction = completeRemoteThenLocal
-	uploadCmd.ValidArgsFunction = completeLocalThenRemote
-	readCmd.ValidArgsFunction = completeRemotePath
-	deleteCmd.ValidArgsFunction = completeRemotePath
-	moveCmd.ValidArgsFunction = completeTwoRemotePaths
-	copyCmd.ValidArgsFunction = completeTwoRemotePaths
-	listCmd.ValidArgsFunction = completeRemoteDirectory
-	mkdirCmd.ValidArgsFunction = completeRemoteDirectory
-	sharesCreateCmd.ValidArgsFunction = completeRemotePath
-	sharesListCmd.ValidArgsFunction = completeRemotePath
-	sharesDeleteCmd.ValidArgsFunction = completeShareHashes
-
 	rootCmd.SetCompletionCommandGroupID(groupTool)
 }

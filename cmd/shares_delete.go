@@ -21,7 +21,8 @@ cost of getting this wrong is a new URL rather than lost data, which is the
 opposite of "ifiles delete".`,
 	Example: `  ifiles shares delete T7bQ3xkLm2
   ifiles shares delete https://files.example.com/public/share/T7bQ3xkLm2`,
-	Args: cobra.ExactArgs(1),
+	Args:              cobra.ExactArgs(1),
+	ValidArgsFunction: completeShareHashes,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		client, _, err := newClient()
 		if err != nil {

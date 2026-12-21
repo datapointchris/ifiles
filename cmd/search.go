@@ -31,7 +31,8 @@ why a one-character search reports an error rather than everything.`,
   ifiles search invoice /documents   within one subtree
   ifiles search '*.cr2' --glob       by extension
   ifiles search backup --json        for a script`,
-	Args: cobra.RangeArgs(1, 2),
+	Args:              cobra.RangeArgs(1, 2),
+	ValidArgsFunction: completeQueryThenRemoteDirectory,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		client, _, err := newClient()
 		if err != nil {

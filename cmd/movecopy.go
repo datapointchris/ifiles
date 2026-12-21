@@ -27,7 +27,8 @@ a large file is instant regardless of its size. A destination that is an existin
 directory means "into it".`,
 	Example: `  ifiles move /inbox/scan.pdf /docs/receipts   into a directory
   ifiles move /docs/draft.md /docs/final.md   rename in place`,
-	Args: cobra.ExactArgs(2),
+	Args:              cobra.ExactArgs(2),
+	ValidArgsFunction: completeTwoRemotePaths,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		return moveOrCopy(cmd, moveAction, args[0], args[1], filebrowser.Overwrite(moveOverride))
 	},
@@ -42,7 +43,8 @@ var copyCmd = &cobra.Command{
 Like move, the data never travels through this client.`,
 	Example: `  ifiles copy /docs/report.pdf /archive
   ifiles copy /config/prod.yml /config/staging.yml`,
-	Args: cobra.ExactArgs(2),
+	Args:              cobra.ExactArgs(2),
+	ValidArgsFunction: completeTwoRemotePaths,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		return moveOrCopy(cmd, copyAction, args[0], args[1], filebrowser.Overwrite(copyOverride))
 	},

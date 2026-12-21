@@ -31,7 +31,8 @@ UI's per-account setting.`,
   ifiles list /photos/2026        one directory
   ifiles list /photos -l          with sizes and modification times
   ifiles list /photos --json      for a script`,
-	Args: cobra.MaximumNArgs(1),
+	Args:              cobra.MaximumNArgs(1),
+	ValidArgsFunction: completeRemoteDirectory,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		client, _, err := newClient()
 		if err != nil {

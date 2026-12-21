@@ -23,7 +23,8 @@ This is the file's contents, not a description of it.`,
 	Example: `  ifiles read /notes/todo.md
   ifiles read /logs/app.log | rg ERROR
   ifiles read /data/export.csv > local.csv`,
-	Args: cobra.ExactArgs(1),
+	Args:              cobra.ExactArgs(1),
+	ValidArgsFunction: completeRemotePath,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		client, _, err := newClient()
 		if err != nil {

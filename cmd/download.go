@@ -47,7 +47,8 @@ streams and has nothing to seek to.`,
   ifiles download /photos/raw.cr2 shot.cr2    under a different name
   ifiles download /photos --archive tar.gz    a whole directory as a tarball
   ifiles download /notes/todo.md -            to stdout, for piping`,
-	Args: cobra.RangeArgs(1, 2),
+	Args:              cobra.RangeArgs(1, 2),
+	ValidArgsFunction: completeRemoteThenLocal,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		client, _, err := newClient()
 		if err != nil {

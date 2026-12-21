@@ -38,6 +38,8 @@ nobody should have to type.`,
 	// Two positionals, because the server URL and the "-" that redirects the token
 	// to stdin are independent: a first login from a script needs both.
 	Args: cobra.MaximumNArgs(2),
+	// Neither a URL nor "-" is a local file name.
+	ValidArgsFunction: cobra.NoFileCompletions,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		cfg, err := loadConfig()
 		if err != nil {

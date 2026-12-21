@@ -26,7 +26,8 @@ are about to go. On a terminal it asks; without one it refuses unless --force is
 given, rather than prompting into a stdin that will never answer.`,
 	Example: `  ifiles delete /photos/blurry.jpg
   ifiles delete /tmp/scratch --force   no confirmation, for a script`,
-	Args: cobra.ExactArgs(1),
+	Args:              cobra.ExactArgs(1),
+	ValidArgsFunction: completeRemotePath,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		client, _, err := newClient()
 		if err != nil {

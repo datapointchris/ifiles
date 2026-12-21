@@ -18,7 +18,8 @@ Intermediate directories are created too — the server does that itself, so the
 no -p to pass.`,
 	Example: `  ifiles mkdir /photos/2026
   ifiles mkdir /projects/new/assets/raw   parents included`,
-	Args: cobra.ExactArgs(1),
+	Args:              cobra.ExactArgs(1),
+	ValidArgsFunction: completeRemoteDirectory,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		client, _, err := newClient()
 		if err != nil {
