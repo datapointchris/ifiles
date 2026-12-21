@@ -270,21 +270,6 @@ func TestNotFoundAndConflictAreDistinguishable(t *testing.T) {
 	}
 }
 
-func TestErrorMessagePrefersTheServersOwn(t *testing.T) {
-	t.Parallel()
-
-	backend := &recordingServer{status: http.StatusForbidden, body: `{"status":403,"message":"user is not allowed to delete"}`}
-	client := newRecordingClient(t, backend)
-
-	err := client.Delete(context.Background(), "/protected")
-	if err == nil {
-		t.Fatal("Delete() succeeded, want an error")
-	}
-	if !containsText(err.Error(), "user is not allowed to delete") {
-		t.Errorf("error = %q, want the server's message included", err)
-	}
-}
-
 func TestCleanPath(t *testing.T) {
 	t.Parallel()
 

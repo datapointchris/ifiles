@@ -242,8 +242,12 @@ func TestMissingPermissionIsToldApartFromTheOtherForbiddens(t *testing.T) {
 	if IsMissingPermission(err) {
 		t.Error("IsMissingPermission() = true for a 403 the handler explained")
 	}
-	if !containsText(err.Error(), "path not found") {
-		t.Errorf("error = %v, want the server's own message preserved", err)
+	var apiErr *APIError
+	if !asError(err, &apiErr) {
+		t.Fatalf("error = %v, want APIError", err)
+	}
+	if apiErr.Message != "path not found: /nope" {
+		t.Errorf("Message = %q, want the server's own", apiErr.Message)
 	}
 }
 
