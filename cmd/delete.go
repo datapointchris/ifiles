@@ -44,9 +44,6 @@ given, rather than prompting into a stdin that will never answer.`,
 
 		info, err := client.Stat(ctx, remotePath)
 		if err != nil {
-			if filebrowser.IsNotFound(err) {
-				return fmt.Errorf("%s does not exist on the server", remotePath)
-			}
 			return err
 		}
 
