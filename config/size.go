@@ -41,7 +41,7 @@ func ParseSize(s string) (int64, error) {
 		digits := strings.TrimSpace(upper[:len(upper)-len(unit.suffix)])
 		value, err := strconv.ParseInt(digits, 10, 64)
 		if err != nil {
-			return 0, fmt.Errorf("invalid size %q", s)
+			return 0, invalidSize(s)
 		}
 		if value <= 0 {
 			return 0, fmt.Errorf("size %q must be positive", s)
@@ -54,12 +54,19 @@ func ParseSize(s string) (int64, error) {
 
 	value, err := strconv.ParseInt(upper, 10, 64)
 	if err != nil {
-		return 0, fmt.Errorf("invalid size %q: want bytes or a suffix such as 32MiB", s)
+		return 0, invalidSize(s)
 	}
 	if value <= 0 {
 		return 0, fmt.Errorf("size %q must be positive", s)
 	}
 	return value, nil
+}
+
+// invalidSize names what is accepted for any value that does not parse. A
+// fraction is refused with or without a unit, so the sentence asks for a whole
+// number in both.
+func invalidSize(s string) error {
+	return fmt.Errorf("invalid size %q: want a whole number, in bytes or with a unit such as 32MiB or 500KB", s)
 }
 
 // FormatSize renders a byte count for display, using binary units.

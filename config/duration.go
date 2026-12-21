@@ -35,7 +35,7 @@ func ParseDuration(s string) (time.Duration, error) {
 		digits := strings.TrimSpace(upper[:len(upper)-len(unit.suffix)])
 		value, err := strconv.ParseInt(digits, 10, 64)
 		if err != nil {
-			return 0, fmt.Errorf("invalid duration %q", s)
+			return 0, invalidDuration(s)
 		}
 		if value <= 0 {
 			return 0, fmt.Errorf("duration %q must be positive", s)
@@ -48,10 +48,17 @@ func ParseDuration(s string) (time.Duration, error) {
 
 	duration, err := time.ParseDuration(strings.ToLower(trimmed))
 	if err != nil {
-		return 0, fmt.Errorf("invalid duration %q: want a value such as 7d, 12h, or 90m", s)
+		return 0, invalidDuration(s)
 	}
 	if duration <= 0 {
 		return 0, fmt.Errorf("duration %q must be positive", s)
 	}
 	return duration, nil
+}
+
+// invalidDuration names what is accepted for any value that does not parse.
+// Only days and weeks need a whole number, because time.ParseDuration takes
+// 1.5h.
+func invalidDuration(s string) error {
+	return fmt.Errorf("invalid duration %q: want a whole number of days or weeks such as 7d or 2w, or hours or minutes such as 12h or 90m", s)
 }
