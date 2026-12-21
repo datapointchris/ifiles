@@ -95,7 +95,42 @@ func run() int {
 // execute runs the command line without run's signal handling or exit code, so
 // a test can drive it with the version check suppressed.
 func execute(ctx context.Context, autoConfig autoupdate.Config) error {
-	return goclikit.Execute(ctx, rootCmd, autoConfig, goclikit.WithNotFound(notFound))
+	return explainRefusal(goclikit.Execute(ctx, rootCmd, autoConfig, goclikit.WithNotFound(notFound)))
+}
+
+// explainRefusal rewords the two refusals every request can meet, a rejected
+// token and a source the server does not have, into what fixes each. It sits
+// around the whole run so a command added later gets both without asking. Every
+// other error passes through untouched.
+func explainRefusal(err error) error {
+	if filebrowser.IsUnauthorized(err) {
+		return errors.New("the server rejected the token; mint a new one in the web UI under Settings, API tokens, then store it with `ifiles auth login`, or in IFILES_TOKEN where that is set")
+	}
+	if filebrowser.IsBadRequest(err) {
+		if unknown := unknownSource(); unknown != nil {
+			return unknown
+		}
+	}
+	return err
+}
+
+// unknownSource asks the server for its sources and returns chooseSource's error
+// when the one in use is not among them. A 400 has other causes too, such as a
+// search query that is too short, so nil means the source is not the reason. A
+// lookup that fails is nil as well, which leaves the first error to be read.
+func unknownSource() error {
+	client, cfg, err := newClient()
+	if err != nil {
+		return nil
+	}
+	ctx, cancel := commandContext(rootCmd)
+	defer cancel()
+
+	sources, err := client.Sources(ctx)
+	if err != nil {
+		return nil
+	}
+	return chooseSource(cfg, sources)
 }
 
 // Command groups keep help readable as verbs accumulate, and separating reading

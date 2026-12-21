@@ -92,7 +92,7 @@ nobody should have to type.`,
 			return fmt.Errorf("%s reports no sources for this account", url)
 		}
 
-		if err := chooseSource(cmd, cfg, sources); err != nil {
+		if err := chooseSource(cfg, sources); err != nil {
 			return err
 		}
 		store := auth.NewTokenStore()
@@ -137,7 +137,7 @@ func loginError(url string, err error) error {
 // chooseSource records which source later commands address. With one source the
 // answer is not a question; with several, guessing would silently point every
 // transfer at the wrong tree, so it asks for --source instead.
-func chooseSource(cmd *cobra.Command, cfg *config.Config, sources []filebrowser.Source) error {
+func chooseSource(cfg *config.Config, sources []filebrowser.Source) error {
 	if cfg.Source != "" {
 		for _, source := range sources {
 			if source.Name == cfg.Source {
