@@ -79,8 +79,26 @@ func New(opts Options) (*Client, error) {
 	}, nil
 }
 
+// BaseURL reports the root of the server this client talks to.
+func (c *Client) BaseURL() string { return c.baseURL }
+
 // Source reports the source this client addresses.
 func (c *Client) Source() string { return c.source }
+
+// ServerKey is the one spelling of a server's URL that anything stored per
+// server is kept under. A trailing slash or a differently-cased host names the
+// same server, so neither may strand what was stored under the other.
+func ServerKey(serverURL string) string {
+	return strings.ToLower(strings.TrimRight(serverURL, "/"))
+}
+
+// LocationKey identifies one path on one source of one server, for anything
+// stored per remote path. All three matter: the same path names a different file
+// under another source or on another server, and either can change between two
+// invocations a second apart.
+func LocationKey(serverURL, source, remotePath string) string {
+	return ServerKey(serverURL) + "\x00" + source + "\x00" + remotePath
+}
 
 // APIError carries the status and the server's own message. FileBrowser only
 // writes a JSON body when a handler returns an error value; several paths return

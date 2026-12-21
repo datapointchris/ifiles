@@ -120,6 +120,7 @@ func putFile(cmd *cobra.Command, client *filebrowser.Client, localPath, remotePa
 	// server belong to a different version and resuming would splice the two.
 	record := resume.Record{
 		Kind:            resume.Upload,
+		Server:          client.BaseURL(),
 		Source:          client.Source(),
 		RemotePath:      remotePath,
 		TotalSize:       info.Size(),

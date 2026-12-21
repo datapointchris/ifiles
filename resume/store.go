@@ -26,6 +26,7 @@ import (
 	"time"
 
 	"github.com/datapointchris/ifiles/atomicfile"
+	"github.com/datapointchris/ifiles/filebrowser"
 	"github.com/datapointchris/ifiles/xdg"
 )
 
@@ -42,7 +43,11 @@ const (
 
 // Record is one interrupted transfer.
 type Record struct {
-	Kind       Kind   `json:"kind"`
+	Kind Kind `json:"kind"`
+	// Server is the base URL of the server the remote path is on. An upload's
+	// offset is taken on trust, so one recorded for another server would write
+	// into a partial file this server never received the start of.
+	Server     string `json:"server"`
 	Source     string `json:"source"`
 	RemotePath string `json:"remotePath"`
 	// LocalPath distinguishes two downloads of the same remote file to different
@@ -61,7 +66,7 @@ type Record struct {
 }
 
 func (r Record) key() string {
-	return string(r.Kind) + "\x00" + r.Source + "\x00" + r.RemotePath + "\x00" + r.LocalPath
+	return string(r.Kind) + "\x00" + filebrowser.LocationKey(r.Server, r.Source, r.RemotePath) + "\x00" + r.LocalPath
 }
 
 // Store persists records as JSON under the XDG state directory. State, not cache:

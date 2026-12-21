@@ -25,7 +25,7 @@ func TestCacheReturnsAStoredListing(t *testing.T) {
 	t.Parallel()
 
 	cache := cacheAt(t, DefaultTTL)
-	key := Key("https://files.example.com", "files", "/photos")
+	key := filebrowser.LocationKey("https://files.example.com", "files", "/photos")
 	if err := cache.Store(key, photos()); err != nil {
 		t.Fatalf("Store() returned error: %v", err)
 	}
@@ -45,7 +45,7 @@ func TestCacheIgnoresAnExpiredListing(t *testing.T) {
 	// Zero TTL: anything already written is stale, which is the same code path a
 	// listing from ten seconds ago takes without the wait.
 	cache := cacheAt(t, 0)
-	key := Key("https://files.example.com", "files", "/photos")
+	key := filebrowser.LocationKey("https://files.example.com", "files", "/photos")
 	if err := cache.Store(key, photos()); err != nil {
 		t.Fatalf("Store() returned error: %v", err)
 	}
@@ -61,14 +61,14 @@ func TestCacheSeparatesSourcesAndServers(t *testing.T) {
 	// The same path names different files under a different source, and --source
 	// and IFILES_URL can both change between two invocations a second apart.
 	cache := cacheAt(t, DefaultTTL)
-	if err := cache.Store(Key("https://a.example.com", "files", "/"), photos()); err != nil {
+	if err := cache.Store(filebrowser.LocationKey("https://a.example.com", "files", "/"), photos()); err != nil {
 		t.Fatalf("Store() returned error: %v", err)
 	}
 
-	if _, ok := cache.Lookup(Key("https://a.example.com", "backup", "/")); ok {
+	if _, ok := cache.Lookup(filebrowser.LocationKey("https://a.example.com", "backup", "/")); ok {
 		t.Error("a listing cached for one source answered for another")
 	}
-	if _, ok := cache.Lookup(Key("https://b.example.com", "files", "/")); ok {
+	if _, ok := cache.Lookup(filebrowser.LocationKey("https://b.example.com", "files", "/")); ok {
 		t.Error("a listing cached for one server answered for another")
 	}
 }
@@ -79,9 +79,9 @@ func TestCacheDropsExpiredEntriesOnWrite(t *testing.T) {
 	// Nothing else ever deletes an entry, so without pruning here a walk through a
 	// deep tree leaves a directory that grows by a listing per Tab, forever.
 	cache := cacheAt(t, 0)
-	newest := Key("https://files.example.com", "files", "/c")
+	newest := filebrowser.LocationKey("https://files.example.com", "files", "/c")
 	for _, dir := range []string{"/a", "/b", "/c"} {
-		if err := cache.Store(Key("https://files.example.com", "files", dir), photos()); err != nil {
+		if err := cache.Store(filebrowser.LocationKey("https://files.example.com", "files", dir), photos()); err != nil {
 			t.Fatalf("Store() returned error: %v", err)
 		}
 	}
@@ -101,7 +101,7 @@ func TestCacheTreatsACorruptFileAsEmpty(t *testing.T) {
 	// A cache is worth exactly one request to replace. Reporting the corruption
 	// would turn a recoverable state into a completion that never works again.
 	cache := cacheAt(t, DefaultTTL)
-	key := Key("https://files.example.com", "files", "/")
+	key := filebrowser.LocationKey("https://files.example.com", "files", "/")
 	if err := os.MkdirAll(cache.Dir(), 0o700); err != nil {
 		t.Fatalf("creating cache: %v", err)
 	}
@@ -126,7 +126,7 @@ func TestCacheWritesOwnerOnly(t *testing.T) {
 	// Filenames are not secrets, but they are the shape of a private filesystem,
 	// and every other file this tool writes is 0600.
 	cache := cacheAt(t, DefaultTTL)
-	key := Key("https://files.example.com", "files", "/")
+	key := filebrowser.LocationKey("https://files.example.com", "files", "/")
 	if err := cache.Store(key, photos()); err != nil {
 		t.Fatalf("Store() returned error: %v", err)
 	}

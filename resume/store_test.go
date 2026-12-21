@@ -16,6 +16,7 @@ func newTestStore(t *testing.T) *Store {
 func uploadRecord(modified time.Time) Record {
 	return Record{
 		Kind:            Upload,
+		Server:          "https://files.example.com",
 		Source:          "files",
 		RemotePath:      "/media/video.mkv",
 		TotalSize:       512 << 20,
@@ -28,6 +29,7 @@ func uploadRecord(modified time.Time) Record {
 func downloadRecord(modified time.Time) Record {
 	return Record{
 		Kind:            Download,
+		Server:          "https://files.example.com",
 		Source:          "files",
 		RemotePath:      "/media/video.mkv",
 		LocalPath:       "video.mkv",
@@ -177,7 +179,7 @@ func TestLookupRejectsAnOffsetAtOrPastTheEnd(t *testing.T) {
 	}
 }
 
-func TestLookupIsScopedPerSourceAndPath(t *testing.T) {
+func TestLookupIsScopedPerServerSourceAndPath(t *testing.T) {
 	t.Parallel()
 
 	store := newTestStore(t)
@@ -186,6 +188,13 @@ func TestLookupIsScopedPerSourceAndPath(t *testing.T) {
 	saved.Offset = 100
 	if err := store.Save(saved); err != nil {
 		t.Fatalf("Save() returned error: %v", err)
+	}
+
+	// The local file is the same, so its fingerprint cannot tell these apart.
+	otherServer := uploadRecord(modified)
+	otherServer.Server = "https://backup.example.com"
+	if _, ok := store.Lookup(otherServer, -1); ok {
+		t.Error("a record for one server resumed an upload to another")
 	}
 
 	otherSource := uploadRecord(modified)

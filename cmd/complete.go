@@ -173,13 +173,13 @@ func completionDescription(item filebrowser.Item) string {
 // completionListing returns a directory's entries, from the cache when it holds a
 // fresh copy.
 func completionListing(cmd *cobra.Command, remotePath string) ([]filebrowser.Item, error) {
-	client, cfg, err := newClient()
+	client, _, err := newClient()
 	if err != nil {
 		return nil, err
 	}
 
 	cache := completion.NewCache()
-	key := completion.Key(cfg.URL, client.Source(), remotePath)
+	key := filebrowser.LocationKey(client.BaseURL(), client.Source(), remotePath)
 	if items, ok := cache.Lookup(key); ok {
 		return items, nil
 	}

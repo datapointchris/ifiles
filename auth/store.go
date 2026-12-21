@@ -9,6 +9,8 @@ import (
 	"strings"
 
 	"github.com/zalando/go-keyring"
+
+	"github.com/datapointchris/ifiles/filebrowser"
 )
 
 // keyringService namespaces ifiles' entries in the OS keychain. Tokens are keyed
@@ -81,11 +83,11 @@ func (t *TokenStore) FilePath() string { return t.file.Path() }
 // and the backend is returned rather than swallowed: a downgrade from keychain to
 // plaintext is not something to find out about later.
 func (t *TokenStore) Save(serverURL, token string) (Backend, error) {
-	keyringErr := t.keyring.Set(keyringService, key(serverURL), token)
+	keyringErr := t.keyring.Set(keyringService, filebrowser.ServerKey(serverURL), token)
 	if keyringErr == nil {
 		return BackendKeyring, nil
 	}
-	if err := t.file.Set(key(serverURL), token); err != nil {
+	if err := t.file.Set(filebrowser.ServerKey(serverURL), token); err != nil {
 		return "", fmt.Errorf("the OS keyring is unavailable (%v), and the fallback file failed: %w", keyringErr, err)
 	}
 	return BackendFile, nil
@@ -104,12 +106,12 @@ func (t *TokenStore) Load(serverURL string) (string, Backend, error) {
 	// The keyring wins whenever it actually holds something. A host that gains a
 	// Secret Service later keeps reading the file until the next `auth login`
 	// saves the token into the keyring, and from then on this branch answers.
-	token, keyringErr := t.keyring.Get(keyringService, key(serverURL))
+	token, keyringErr := t.keyring.Get(keyringService, filebrowser.ServerKey(serverURL))
 	if keyringErr == nil && strings.TrimSpace(token) != "" {
 		return token, BackendKeyring, nil
 	}
 
-	token, err := t.file.Get(key(serverURL))
+	token, err := t.file.Get(filebrowser.ServerKey(serverURL))
 	if err != nil {
 		return "", "", err
 	}
@@ -132,8 +134,8 @@ func (t *TokenStore) Load(serverURL string) (string, Backend, error) {
 // answers. A token written to the file before that host had a keyring would
 // otherwise survive a logout and keep authenticating.
 func (t *TokenStore) Delete(serverURL string) error {
-	keyringErr := t.keyring.Delete(keyringService, key(serverURL))
-	fileErr := t.file.Delete(key(serverURL))
+	keyringErr := t.keyring.Delete(keyringService, filebrowser.ServerKey(serverURL))
+	fileErr := t.file.Delete(filebrowser.ServerKey(serverURL))
 
 	if fileErr != nil && !errors.Is(fileErr, ErrNotLoggedIn) {
 		return fileErr
@@ -142,10 +144,4 @@ func (t *TokenStore) Delete(serverURL string) error {
 		return nil
 	}
 	return ErrNotLoggedIn
-}
-
-// key normalizes the server URL into a keychain account name, so a trailing
-// slash or a differently-cased host does not strand a token under a second key.
-func key(serverURL string) string {
-	return strings.ToLower(strings.TrimRight(serverURL, "/"))
 }

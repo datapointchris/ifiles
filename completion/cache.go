@@ -78,18 +78,11 @@ func NewCacheAt(dir string, ttl time.Duration) *Cache {
 // Dir reports the directory the cache reads and writes.
 func (c *Cache) Dir() string { return c.dir }
 
-// file names a key's listing by a hash of the key, because the key holds a URL
-// and a path that are not safe as a filename.
+// file names a listing by a hash of its key, a [filebrowser.LocationKey],
+// because that holds a URL and a path that are not safe as a filename.
 func (c *Cache) file(key string) string {
 	sum := sha256.Sum256([]byte(key))
 	return filepath.Join(c.dir, hex.EncodeToString(sum[:])+".json")
-}
-
-// Key identifies a directory on a particular server and source. All three matter:
-// the same path names different files under a different source, and --source and
-// IFILES_URL can both change between two invocations a second apart.
-func Key(serverURL, source, remotePath string) string {
-	return serverURL + "\x00" + source + "\x00" + remotePath
 }
 
 // Lookup returns a cached listing if one is present and still fresh. A missing,

@@ -140,6 +140,7 @@ func getToFile(cmd *cobra.Command, client *filebrowser.Client, remotePath, targe
 	// exactly the right size and entirely wrong contents, with no error anywhere.
 	record := resume.Record{
 		Kind:            resume.Download,
+		Server:          client.BaseURL(),
 		Source:          client.Source(),
 		RemotePath:      remotePath,
 		LocalPath:       target,
