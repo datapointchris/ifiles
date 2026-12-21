@@ -238,9 +238,10 @@ func getToFile(cmd *cobra.Command, client *filebrowser.Client, remotePath, targe
 }
 
 func init() {
-	downloadCmd.Flags().StringVar(&getArchive, "archive", "", "archive format for a directory: zip or tar.gz")
+	downloadCmd.Flags().StringVar(&getArchive, "archive", "",
+		"archive format for a directory: "+strings.Join(filebrowser.ArchiveFormats, " or "))
 	mustCompleteFlag(downloadCmd, "archive", cobra.FixedCompletions(
-		[]string{filebrowser.ArchiveZip, filebrowser.ArchiveTarGz},
+		filebrowser.ArchiveFormats,
 		cobra.ShellCompDirectiveNoFileComp,
 	))
 	downloadCmd.Flags().BoolVar(&getOverride, "override", false, "replace an existing local file")

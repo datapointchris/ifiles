@@ -7,7 +7,9 @@ import (
 	"mime"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
+	"strings"
 )
 
 // ArchiveZip and ArchiveTarGz are the two formats the server can build. Anything
@@ -16,6 +18,10 @@ const (
 	ArchiveZip   = "zip"
 	ArchiveTarGz = "tar.gz"
 )
+
+// ArchiveFormats is every format Download accepts. The validation, its error and
+// the CLI's --archive help and completion all read it.
+var ArchiveFormats = []string{ArchiveZip, ArchiveTarGz}
 
 // DownloadRequest describes what to fetch.
 type DownloadRequest struct {
@@ -60,8 +66,8 @@ func (c *Client) Download(ctx context.Context, req DownloadRequest) (*Download, 
 	if len(req.Paths) == 0 {
 		return nil, fmt.Errorf("no paths to download")
 	}
-	if req.Archive != "" && req.Archive != ArchiveZip && req.Archive != ArchiveTarGz {
-		return nil, fmt.Errorf("archive format %q is not supported; use %s or %s", req.Archive, ArchiveZip, ArchiveTarGz)
+	if req.Archive != "" && !slices.Contains(ArchiveFormats, req.Archive) {
+		return nil, fmt.Errorf("archive format %q is not supported; use %s", req.Archive, strings.Join(ArchiveFormats, " or "))
 	}
 
 	query := url.Values{"source": []string{c.source}}
