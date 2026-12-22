@@ -62,10 +62,15 @@ func TestLocalTargetTreatsANonDirectoryAsTheFilename(t *testing.T) {
 func TestLocalTargetRejectsAMissingDirectory(t *testing.T) {
 	t.Parallel()
 
-	missing := filepath.Join(t.TempDir(), "absent") + string(os.PathSeparator)
-	// A trailing separator says the caller meant a directory. Silently creating a
-	// file with that name would be surprising.
-	if _, err := localTarget("/photos/sunset.jpg", "", []string{"/photos/sunset.jpg", missing}); err == nil {
-		t.Error("localTarget() accepted a trailing-slash path that does not exist")
+	absent := filepath.Join(t.TempDir(), "absent")
+	for _, target := range []string{
+		// A trailing separator says the caller meant a directory. Silently creating
+		// a file with that name would be surprising.
+		absent + string(os.PathSeparator),
+		filepath.Join(absent, "renamed.jpg"),
+	} {
+		if _, err := localTarget("/photos/sunset.jpg", "", []string{"/photos/sunset.jpg", target}); err == nil {
+			t.Errorf("localTarget() accepted %s, whose directory does not exist", target)
+		}
 	}
 }

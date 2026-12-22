@@ -1,8 +1,10 @@
 package cmd
 
 import (
+	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path"
 	"path/filepath"
@@ -87,7 +89,8 @@ streams and has nothing to seek to.`,
 
 // localTarget works out where the bytes go. A destination that is an existing
 // directory means "inside it", matching cp and scp; anything else is the filename
-// itself.
+// itself. The directory holding that file has to exist already, and it is checked
+// here so that a mistyped one is refused before the server is asked for any bytes.
 func localTarget(remotePath, archive string, args []string) (string, error) {
 	name := path.Base(remotePath)
 	if archive != "" {
@@ -102,10 +105,30 @@ func localTarget(remotePath, archive string, args []string) (string, error) {
 	if info, err := os.Stat(target); err == nil && info.IsDir() {
 		return filepath.Join(target, name), nil
 	}
-	if strings.HasSuffix(target, string(os.PathSeparator)) {
-		return "", fmt.Errorf("directory %s does not exist", target)
+	// Dir drops only a trailing separator where there is one, so `absent/` and
+	// `absent/file` both ask about absent.
+	parent := filepath.Dir(target)
+	info, err := os.Stat(parent)
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		return "", fmt.Errorf("directory %s does not exist; create it with: mkdir -p %s", parent, parent)
+	case err != nil:
+		return "", cannotWrite(target, err)
+	case !info.IsDir():
+		return "", fmt.Errorf("cannot write %s: %s is not a directory", target, parent)
 	}
 	return target, nil
+}
+
+// cannotWrite names the file the caller asked for and the system's reason. The
+// system's own error names the call that failed and the path it was given, which
+// for a download is the partial file rather than the one the caller typed.
+func cannotWrite(target string, err error) error {
+	var pathErr *fs.PathError
+	if errors.As(err, &pathErr) {
+		err = pathErr.Err
+	}
+	return fmt.Errorf("cannot write %s: %w", target, err)
 }
 
 func getToStdout(cmd *cobra.Command, client *filebrowser.Client, remotePath, archive string) error {
@@ -186,7 +209,7 @@ func getToFile(cmd *cobra.Command, client *filebrowser.Client, remotePath, targe
 
 	file, err := os.OpenFile(partial, flags, 0o644)
 	if err != nil {
-		return err
+		return cannotWrite(target, err)
 	}
 
 	total := remoteSize
