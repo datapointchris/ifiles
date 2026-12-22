@@ -174,7 +174,7 @@ why. `Load` and `Delete` say how the two stores interact once both hold a token.
 keyringless path is reproducible without WSL:
 
 ```bash
-GOOS=linux go build -o /tmp/ifiles . && docker run --rm -v /tmp:/w ubuntu:24.04 /w/ifiles list /
+GOOS=linux go build -o /tmp/ifiles . && docker run --rm -e IFILES_URL=https://files.example.com -v /tmp:/w ubuntu:24.04 /w/ifiles list /
 ```
 
 ## `go-keyring` is accepted, and it reaches one entry
