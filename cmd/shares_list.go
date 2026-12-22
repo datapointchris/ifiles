@@ -78,17 +78,17 @@ it still resolves, and 404s for whoever was sent it.`,
 			return nil
 		}
 
-		table := newTable(cmd.OutOrStdout())
-		writef(table, "PATH\tEXPIRES\tDOWNLOADS\tPASSWORD\tURL\n")
+		table := newTable(cmd.OutOrStdout(), "PATH", "EXPIRES", "DOWNLOADS", "PASSWORD", "URL")
+		table.wrapLast = "URL"
 		for _, share := range shares {
-			writef(table, "%s\t%s\t%s\t%t\t%s\n",
+			table.row(
 				share.Path,
 				shareExpiryColumn(share),
 				shareDownloadsColumn(share),
 				share.HasPassword,
 				share.ShareURL)
 		}
-		return table.Flush()
+		return table.flush()
 	},
 }
 

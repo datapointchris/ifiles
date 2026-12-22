@@ -1,11 +1,9 @@
 package cmd
 
 import (
-	"bufio"
 	"encoding/json"
 	"fmt"
 	"io"
-	"text/tabwriter"
 
 	"github.com/spf13/cobra"
 )
@@ -33,25 +31,4 @@ func emitJSON(cmd *cobra.Command, v any) error {
 	enc := json.NewEncoder(cmd.OutOrStdout())
 	enc.SetIndent("", "  ")
 	return enc.Encode(v)
-}
-
-// table aligns columns into a buffer over w. A tabwriter writes each cell and
-// each run of padding as a write of its own, which on an unbuffered stdout is a
-// syscall apiece, so the buffer collects them and Flush sends the table at once.
-type table struct {
-	*tabwriter.Writer
-	out *bufio.Writer
-}
-
-func newTable(w io.Writer) *table {
-	out := bufio.NewWriter(w)
-	return &table{Writer: tabwriter.NewWriter(out, 0, 0, 2, ' ', 0), out: out}
-}
-
-// Flush aligns the buffered rows, then writes them to the underlying writer.
-func (t *table) Flush() error {
-	if err := t.Writer.Flush(); err != nil {
-		return err
-	}
-	return t.out.Flush()
 }

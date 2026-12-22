@@ -121,13 +121,12 @@ different fixes.`,
 			}
 		}
 
-		table := newTable(cmd.OutOrStdout())
-		writef(table, "\nSOURCE\tSTATUS\tFILES\tDIRS\tREAD-ONLY\n")
+		outf(cmd, "")
+		table := newTable(cmd.OutOrStdout(), "SOURCE", "STATUS", "FILES", "DIRS", "READ-ONLY")
 		for _, source := range sources {
-			writef(table, "%s\t%s\t%d\t%d\t%t\n",
-				source.Name, source.Status, source.NumFiles, source.NumDirs, source.ReadOnly)
+			table.row(source.Name, source.Status, source.NumFiles, source.NumDirs, source.ReadOnly)
 		}
-		return table.Flush()
+		return table.flush()
 	},
 }
 

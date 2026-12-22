@@ -38,18 +38,17 @@ marked.`,
 			return emitJSON(cmd, sources)
 		}
 
-		table := newTable(cmd.OutOrStdout())
-		writef(table, "SOURCE\tSTATUS\tFILES\tDIRS\tUSED\tREAD-ONLY\tDEFAULT\n")
+		table := newTable(cmd.OutOrStdout(), "SOURCE", "STATUS", "FILES", "DIRS", "USED", "READ-ONLY", "DEFAULT")
 		for _, source := range sources {
 			isDefault := ""
 			if source.Name == cfg.Source {
 				isDefault = "yes"
 			}
-			writef(table, "%s\t%s\t%d\t%d\t%s\t%t\t%s\n",
+			table.row(
 				source.Name, source.Status, source.NumFiles, source.NumDirs,
 				config.FormatSize(int64(source.Used)), source.ReadOnly, isDefault)
 		}
-		return table.Flush()
+		return table.flush()
 	},
 }
 

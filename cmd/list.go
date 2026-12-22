@@ -102,16 +102,15 @@ UI's per-account setting.`,
 			return out.Flush()
 		}
 
-		table := newTable(cmd.OutOrStdout())
-		writef(table, "SIZE\tMODIFIED\tNAME\n")
+		table := newTable(cmd.OutOrStdout(), "SIZE", "MODIFIED", "NAME")
 		for _, entry := range entries {
 			size := config.FormatSize(entry.Size)
 			if entry.IsDir() {
 				size = "-"
 			}
-			writef(table, "%s\t%s\t%s\n", size, entry.Modified.Local().Format("2006-01-02 15:04"), name(entry))
+			table.row(size, entry.Modified.Local().Format("2006-01-02 15:04"), name(entry))
 		}
-		return table.Flush()
+		return table.flush()
 	},
 }
 

@@ -71,16 +71,15 @@ why a one-character search reports an error rather than everything.`,
 			return nil
 		}
 
-		table := newTable(cmd.OutOrStdout())
-		writef(table, "SIZE\tPATH\n")
+		table := newTable(cmd.OutOrStdout(), "SIZE", "PATH")
 		for _, result := range results {
 			size := config.FormatSize(result.Size)
 			if result.IsDir() {
 				size = "-"
 			}
-			writef(table, "%s\t%s\n", size, result.Path)
+			table.row(size, result.Path)
 		}
-		return table.Flush()
+		return table.flush()
 	},
 }
 
