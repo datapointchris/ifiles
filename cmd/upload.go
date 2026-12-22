@@ -39,7 +39,11 @@ transfer is aborted, the offset is recorded locally, and re-running the same
 command continues from there. The offset has to be remembered on this side because
 the server does not report it; a local file that changed between attempts
 invalidates the resume, since the server would otherwise write new bytes into the
-middle of an old upload.`,
+middle of an old upload.
+
+Re-running a directory upload leaves each file that already exists on the server
+as it is and names it, then resumes or sends the rest. It exits 1 when it left
+any, since a file there may differ from the local one. --override replaces them.`,
 	Example: `  ifiles upload video.mkv                 into the configured remote directory
   ifiles upload video.mkv /media          into a directory
   ifiles upload video.mkv /media/new.mkv  under a different name
@@ -102,6 +106,10 @@ func resolveRemoteFile(cmd *cobra.Command, client *filebrowser.Client, remote, l
 	}
 	return remote
 }
+
+// errRemoteExists marks the server's refusal to overwrite a file, which costs a
+// tree upload that one file rather than the walk.
+var errRemoteExists = errors.New("already exists")
 
 func putFile(cmd *cobra.Command, client *filebrowser.Client, localPath, remotePath string, chunkSize int64) error {
 	file, err := os.Open(localPath)
@@ -181,7 +189,7 @@ func putFile(cmd *cobra.Command, client *filebrowser.Client, localPath, remotePa
 			return uploadErr
 		}
 		if filebrowser.IsConflict(uploadErr) {
-			return fmt.Errorf("%s already exists; pass --override to replace it", remotePath)
+			return fmt.Errorf("%s %w; pass --override to replace it", remotePath, errRemoteExists)
 		}
 		return uploadErr
 	}
@@ -196,10 +204,16 @@ func putFile(cmd *cobra.Command, client *filebrowser.Client, localPath, remotePa
 // putDirectory walks a local tree, creating each directory before uploading the
 // files inside it. Directories are created explicitly rather than relying on the
 // upload to make parents, so an empty directory still arrives.
+//
+// A file the server already holds is left alone and the walk goes on. Without
+// that, re-running an interrupted tree would stop at its first finished file and
+// never reach the one to resume. The run still fails, because a file already
+// there is not known to match the local one. Any other error ends the walk.
 func putDirectory(cmd *cobra.Command, client *filebrowser.Client, localRoot, remoteBase string, chunkSize int64) error {
 	remoteRoot := path.Join(filebrowser.CleanPath(remoteBase), filepath.Base(filepath.Clean(localRoot)))
 
-	return filepath.WalkDir(localRoot, func(localPath string, entry os.DirEntry, err error) error {
+	leftInPlace := 0
+	err := filepath.WalkDir(localRoot, func(localPath string, entry os.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
@@ -228,8 +242,21 @@ func putDirectory(cmd *cobra.Command, client *filebrowser.Client, localRoot, rem
 			infof(cmd, "Skipping %s: not a regular file.", localPath)
 			return nil
 		}
-		return putFile(cmd, client, localPath, remotePath, chunkSize)
+		err = putFile(cmd, client, localPath, remotePath, chunkSize)
+		if errors.Is(err, errRemoteExists) {
+			leftInPlace++
+			infof(cmd, "Left %s in place: it already exists.", remotePath)
+			return nil
+		}
+		return err
 	})
+	if err != nil {
+		return err
+	}
+	if leftInPlace > 0 {
+		return fmt.Errorf("files already on the server and left in place: %d; pass --override to replace them", leftInPlace)
+	}
+	return nil
 }
 
 func init() {

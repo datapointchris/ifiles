@@ -120,6 +120,11 @@ well under the cap, and `ifiles upload --help` prints it.
 **Interrupting is safe.** On Ctrl-C the server is told to keep its partial file, and the offset is
 recorded at `$XDG_STATE_HOME/ifiles/transfers.json`. Re-running the same command resumes.
 
+Re-running a tree upload leaves each file that already exists on the server as it is and names it.
+Then it resumes the interrupted file and sends the rest. The run exits 1 when it left any file,
+because a file already there may differ from the local one. `--override` replaces those files instead,
+which sends each one again.
+
 A local file that changed between attempts is not resumed. The upload starts again from the first
 byte, because appending to the old partial file would produce a corrupt result the server accepts.
 
