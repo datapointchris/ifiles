@@ -219,7 +219,8 @@ different file.
 | --- | --- | --- |
 | `$XDG_CONFIG_HOME/ifiles/config.toml` | the server URL and source, at `0600` | an `auth login` |
 | the OS keyring, or `$XDG_STATE_HOME/ifiles/token.json` at `0600` | the token, keyed by server URL | an `auth login` |
-| `$XDG_STATE_HOME/ifiles/transfers.json` | the offset of each interrupted upload | the whole transfer, sent again |
+| `$XDG_STATE_HOME/ifiles/transfers.json` | the offset of each interrupted upload or single-file download, and the size and modification time of its source | the whole transfer, started again |
+| `$XDG_STATE_HOME/ifiles/autoupdate-<machine>.json` at `0600` | when the last version check ran, the latest version it found, and any error | one extra check |
 | `$XDG_CACHE_HOME/ifiles/listings/` | completion listings, a file per directory, at `0600` | one request |
 | `<destination>.ifilespart` | a partial download, renamed into place when complete | the bytes already fetched |
 
