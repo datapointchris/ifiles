@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"fmt"
 	"io"
 	"os"
 	"time"
@@ -132,7 +133,8 @@ func (p *progress) Done() {
 
 // render writes one reading, wrapped in whatever the style needs around it: \r
 // plus a clear-to-end-of-line for a bar, so a shorter reading never leaves
-// characters from the previous one behind, and a plain newline for a stream.
+// characters from the previous one behind, and a plain newline for a stream. Those
+// go around the cleaned text rather than through writef, which would remove them.
 func (p *progress) render(prefix, suffix string) {
 	elapsed := time.Since(p.started).Seconds()
 	rate := ""
@@ -140,13 +142,12 @@ func (p *progress) render(prefix, suffix string) {
 		rate = "  " + config.FormatSize(int64(float64(p.done)/elapsed)) + "/s"
 	}
 
+	reading := config.FormatSize(p.done)
 	if p.total > 0 {
 		percent := float64(p.done) / float64(p.total) * 100
-		writef(p.out, "%s%s  %s / %s  %5.1f%%%s%s",
-			prefix, p.label, config.FormatSize(p.done), config.FormatSize(p.total), percent, rate, suffix)
-		return
+		reading += fmt.Sprintf(" / %s  %5.1f%%", config.FormatSize(p.total), percent)
 	}
-	writef(p.out, "%s%s  %s%s%s", prefix, p.label, config.FormatSize(p.done), rate, suffix)
+	_, _ = io.WriteString(p.out, prefix+oneLine(p.label)+"  "+reading+rate+suffix)
 }
 
 // countingReader advances a progress as it is read, for a download where the

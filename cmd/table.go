@@ -48,11 +48,12 @@ func tableWidth(out io.Writer) int {
 	return gotermstyle.Columns()
 }
 
-// row adds one row, with a cell for each heading.
+// row adds one row, with a cell for each heading. Each cell is cleaned here, before
+// the widths are measured, so that a column is as wide as what is printed in it.
 func (t *table) row(cells ...any) {
 	row := make([]string, len(cells))
 	for i, cell := range cells {
-		row[i] = fmt.Sprint(cell)
+		row[i] = oneLine(fmt.Sprint(cell))
 	}
 	t.rows = append(t.rows, row)
 }

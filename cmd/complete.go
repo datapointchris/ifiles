@@ -131,7 +131,7 @@ func completionCandidates(toComplete string, items []filebrowser.Item, filter en
 			continue
 		}
 
-		candidate := typedDir + item.Name
+		candidate := typedDir + oneLine(item.Name)
 		if item.IsDir() {
 			// The trailing slash is what makes a directory continuable: pressing Tab
 			// again descends instead of re-offering the directory itself.
@@ -217,7 +217,7 @@ func completeSources(cmd *cobra.Command, _ []string, toComplete string) ([]strin
 	names := make([]string, 0, len(sources))
 	for _, source := range sources {
 		if strings.HasPrefix(source.Name, toComplete) {
-			names = append(names, source.Name)
+			names = append(names, oneLine(source.Name))
 		}
 	}
 	return names, cobra.ShellCompDirectiveNoFileComp
@@ -254,7 +254,7 @@ func completeShareHashes(cmd *cobra.Command, args []string, toComplete string) (
 		}
 		// The path is the description because the hash is unreadable by design:
 		// what it points at is the only way to tell two of them apart.
-		candidates = append(candidates, share.Hash+"\t"+share.Path)
+		candidates = append(candidates, oneLine(share.Hash)+"\t"+oneLine(share.Path))
 	}
 	return candidates, cobra.ShellCompDirectiveNoFileComp
 }

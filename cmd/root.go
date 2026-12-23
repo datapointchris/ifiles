@@ -3,7 +3,6 @@ package cmd
 import (
 	"context"
 	"errors"
-	"fmt"
 	"os"
 	"os/signal"
 	"syscall"
@@ -83,7 +82,7 @@ func run() int {
 
 	if err := execute(ctx, autoupdate.Config{Update: updateConfig()}); err != nil {
 		if !errors.Is(err, goclikit.ErrReported) {
-			fmt.Fprintln(os.Stderr, err)
+			writef(os.Stderr, "%v\n", err)
 		}
 		// 2 says the command line was wrong rather than the run, which is the
 		// only failure a caller should retry with different arguments.

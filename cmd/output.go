@@ -4,16 +4,29 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"strings"
 
+	"github.com/datapointchris/gotermboard/terminalcontrol"
 	"github.com/spf13/cobra"
 )
 
-// writef discards the write error deliberately: a failed write to stdout or
-// stderr cannot be reported anywhere, because the stream that would carry the
-// report is the one that failed. Doing it here keeps the explicit discard in one
-// place instead of at every call site.
+// writef writes text for a person to read, without its terminal control
+// sequences. A file's name and a server's error message are whatever someone else
+// typed, and a terminal obeys an escape sequence in either: it can recolor, retitle
+// or clear the screen, or write to the clipboard. Newlines and tabs pass through.
+//
+// The write error is discarded deliberately: a failed write to stdout or stderr
+// cannot be reported anywhere, because the stream that would carry the report is
+// the one that failed. Doing it here keeps the explicit discard in one place
+// instead of at every call site.
 func writef(w io.Writer, format string, args ...any) {
-	_, _ = fmt.Fprintf(w, format, args...)
+	_, _ = io.WriteString(w, terminalcontrol.Strip(fmt.Sprintf(format, args...)))
+}
+
+// oneLine is text without control sequences, newlines or tabs, for a place where
+// a newline would start another row and a tab another column.
+func oneLine(text string) string {
+	return strings.NewReplacer("\n", "", "\t", "").Replace(terminalcontrol.Strip(text))
 }
 
 // outf writes machine-consumable output to stdout and nothing else, so a caller
