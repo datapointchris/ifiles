@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/datapointchris/goclikit"
 	"github.com/spf13/cobra"
 
 	"github.com/datapointchris/ifiles/auth"
@@ -16,8 +17,9 @@ import (
 // errLoginNeedsURL is a first login run with no URL argument and none
 // configured. config.ErrNoServerConfigured's remedy is "run `ifiles auth login
 // <url>`", which reads as a loop to someone already running it, so this names
-// the missing argument instead.
-var errLoginNeedsURL = errors.New("give the server URL: `ifiles auth login https://files.example.com`")
+// the missing argument instead. Only RunE can refuse it, because whether the URL
+// is needed depends on the config, so it carries the usage mark itself.
+var errLoginNeedsURL = goclikit.UsageError(errors.New("give the server URL: `ifiles auth login https://files.example.com`"))
 
 var authLoginCmd = &cobra.Command{
 	Use:   "login [server-url]",
@@ -37,7 +39,7 @@ nobody should have to type.`,
   pass show ifiles | ifiles auth login -  read the token from stdin`,
 	// Two positionals, because the server URL and the "-" that redirects the token
 	// to stdin are independent: a first login from a script needs both.
-	Args: cobra.MaximumNArgs(2),
+	Args: atMostOneServerURL,
 	// Neither a URL nor "-" is a local file name.
 	ValidArgsFunction: cobra.NoFileCompletions,
 	RunE: func(cmd *cobra.Command, args []string) error {
@@ -47,26 +49,16 @@ nobody should have to type.`,
 		}
 
 		source := promptOrPipe
-		urls := 0
 		for _, arg := range args {
 			if arg == "-" {
 				source = stdinRequested
 				continue
 			}
-			urls++
 			cfg.URL = strings.TrimRight(arg, "/")
 		}
-		if urls > 1 {
-			return fmt.Errorf("give at most one server URL")
-		}
-
-		if urls == 0 && cfg.URL == "" {
+		url := cfg.URL
+		if url == "" {
 			return errLoginNeedsURL
-		}
-
-		url, err := cfg.RequireURL()
-		if err != nil {
-			return err
 		}
 
 		token, err := readToken(cmd, source)
@@ -112,6 +104,21 @@ nobody should have to type.`,
 		infof(cmd, "Config: %s", cfg.Path())
 		return nil
 	},
+}
+
+// atMostOneServerURL validates login's positionals. It is the command's Args, so
+// a second URL is refused as a usage error, as any wrong argument count is.
+func atMostOneServerURL(cmd *cobra.Command, args []string) error {
+	urls := 0
+	for _, arg := range args {
+		if arg != "-" {
+			urls++
+		}
+	}
+	if urls > 1 {
+		return errors.New("give at most one server URL")
+	}
+	return cobra.MaximumNArgs(2)(cmd, args)
 }
 
 // loginError names what the server said about the token, and gives the remedy

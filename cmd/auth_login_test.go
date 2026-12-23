@@ -5,6 +5,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/datapointchris/goclikit"
 )
 
 // A first login has no configured URL, so the generic no-server remedy points at
@@ -24,5 +26,15 @@ func TestLoginWithoutAURLNamesTheArgumentRatherThanItself(t *testing.T) {
 	err := authLoginCmd.RunE(authLoginCmd, nil)
 	if !errors.Is(err, errLoginNeedsURL) {
 		t.Errorf("auth login with no URL returned %v, want errLoginNeedsURL", err)
+	}
+	if !errors.Is(err, goclikit.ErrUsage) {
+		t.Errorf("auth login with no URL returned %v, want a usage error", err)
+	}
+}
+
+func TestLoginRefusesASecondURLAsAUsageError(t *testing.T) {
+	err := runLine(t, "auth", "login", "https://a.example.com", "https://b.example.com")
+	if !errors.Is(err, goclikit.ErrUsage) {
+		t.Errorf("auth login with two URLs returned %v, want a usage error", err)
 	}
 }
