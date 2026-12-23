@@ -50,7 +50,9 @@ the token, a header or a test stub attaches, once.
     read whole.
   - `Health` leaves the body of a healthy answer unread.
 
-  No other code calls `c.http.Do`, and nothing outside `filebrowser` makes a request.
+  No other code calls `c.http.Do`. The only requests made outside `filebrowser` go to
+  GitHub releases. The `goselfupdate` library makes them, for `ifiles update` and for the
+  daily version check that `cmd.run` starts, and `cmd.updateConfig` configures both.
 - **The OS keyring** is reached only through `auth.osKeyring`, behind the
   `keyringBackend` interface `auth.TokenStore` holds.
 - **Files ifiles owns** are each written by one type: the config by `config.Config.Save`,
