@@ -8,6 +8,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -260,9 +261,16 @@ func getToFile(cmd *cobra.Command, client *filebrowser.Client, remotePath, targe
 }
 
 func init() {
-	downloadCmd.Flags().StringVar(&getArchive, "archive", "",
-		"archive format for a directory: "+strings.Join(filebrowser.ArchiveFormats, " or ")+
-			" (default is "+filebrowser.ArchiveZip+")")
+	formats := strings.Join(filebrowser.ArchiveFormats, " or ")
+	downloadCmd.Flags().Func("archive",
+		"archive format for a directory: "+formats+" (default is "+filebrowser.ArchiveZip+")",
+		func(raw string) error {
+			if !slices.Contains(filebrowser.ArchiveFormats, raw) {
+				return fmt.Errorf("use %s", formats)
+			}
+			getArchive = raw
+			return nil
+		})
 	mustCompleteFlag(downloadCmd, "archive", cobra.FixedCompletions(
 		filebrowser.ArchiveFormats,
 		cobra.ShellCompDirectiveNoFileComp,

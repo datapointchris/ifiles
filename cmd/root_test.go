@@ -45,6 +45,20 @@ func TestAnUnknownWordInAGroupIsRefusedWithOrWithoutHelp(t *testing.T) {
 	}
 }
 
+// A flag's value is part of what was typed, so a wrong one is refused as it is
+// parsed. Refused inside the command instead, it would exit 1 as a failed run.
+func TestAWrongFlagValueIsAUsageError(t *testing.T) {
+	for _, args := range [][]string{
+		{"shares", "create", "/a", "--expires", "soon"},
+		{"upload", "a", "--chunk-size", "big"},
+		{"download", "/a", "--archive", "rar"},
+	} {
+		if err := runLine(t, args...); !errors.Is(err, goclikit.ErrUsage) {
+			t.Errorf("%v answered %v, want a usage error", args, err)
+		}
+	}
+}
+
 func TestABareGroupShowsItsHelp(t *testing.T) {
 	for _, group := range []string{"shares", "auth"} {
 		if err := runLine(t, group); err != nil {

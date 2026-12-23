@@ -53,7 +53,10 @@ file into another command, and download to keep it on disk.
 Remote paths are absolute from the source root, and the source, server, and
 chunk size are inferred from config rather than typed. Every level is
 self-documenting: run any partial command with no arguments or --help to see
-what comes next.`,
+what comes next.
+
+A command exits 2 for a mistake in what was typed, which only a different command
+line can fix, and 1 for any other failure.`,
 	Example: `  ifiles list /photos                 what is in a remote directory
   ifiles download /photos/raw.cr2     fetch one file into the current directory
   ifiles upload video.mkv /media      send one, chunked under a proxy's body cap

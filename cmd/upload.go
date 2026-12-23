@@ -16,9 +16,10 @@ import (
 )
 
 var (
-	putOverride  bool
-	putNoResume  bool
-	putChunkSize string
+	putOverride bool
+	putNoResume bool
+	// putChunkSize is --chunk-size in bytes, or 0 where the flag was not given.
+	putChunkSize int64
 )
 
 var uploadCmd = &cobra.Command{
@@ -63,12 +64,12 @@ any, since a file there may differ from the local one. --override replaces them.
 			return err
 		}
 
-		if putChunkSize != "" {
-			cfg.ChunkSize = putChunkSize
-		}
-		chunkSize, err := cfg.Chunks()
-		if err != nil {
-			return err
+		chunkSize := putChunkSize
+		if chunkSize == 0 {
+			chunkSize, err = cfg.Chunks()
+			if err != nil {
+				return err
+			}
 		}
 
 		remoteBase := cfg.RemoteDir
@@ -262,7 +263,14 @@ func putDirectory(cmd *cobra.Command, client *filebrowser.Client, localRoot, rem
 func init() {
 	uploadCmd.Flags().BoolVar(&putOverride, "override", false, "replace an existing remote file")
 	uploadCmd.Flags().BoolVar(&putNoResume, "no-resume", false, "ignore a recorded offset and upload from the start")
-	uploadCmd.Flags().StringVar(&putChunkSize, "chunk-size", "", "chunk size for this upload, e.g. 8MiB (default is 32MiB)")
+	uploadCmd.Flags().Func("chunk-size", "chunk size for this upload, e.g. 8MiB (default is 32MiB)", func(raw string) error {
+		size, err := config.ParseSize(raw)
+		if err != nil {
+			return err
+		}
+		putChunkSize = size
+		return nil
+	})
 	// Suggestions, not the accepted set: any size ParseSize understands is valid,
 	// and these are the ones worth reaching for on a link that keeps dropping.
 	mustCompleteFlag(uploadCmd, "chunk-size", cobra.FixedCompletions(

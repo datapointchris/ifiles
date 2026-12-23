@@ -1,6 +1,8 @@
 package cmd
 
 import (
+	"time"
+
 	"github.com/spf13/cobra"
 
 	"github.com/datapointchris/ifiles/config"
@@ -8,7 +10,8 @@ import (
 )
 
 var (
-	shareExpires    string
+	// shareExpires is how long the link lives, or 0 for one that never expires.
+	shareExpires    time.Duration
 	sharePassword   bool
 	shareCreateJSON bool
 
@@ -50,14 +53,8 @@ when the recipient downloads it.`,
 
 		request := filebrowser.ShareRequest{
 			Path:           filebrowser.CleanPath(args[0]),
+			Expires:        shareExpires,
 			DownloadsLimit: shareDownloads.count,
-		}
-		if shareExpires != "" {
-			expires, err := config.ParseDuration(shareExpires)
-			if err != nil {
-				return err
-			}
-			request.Expires = expires
 		}
 		if sharePassword {
 			password, err := readSecret(cmd, secretPrompt{
@@ -101,7 +98,14 @@ when the recipient downloads it.`,
 }
 
 func init() {
-	sharesCreateCmd.Flags().StringVar(&shareExpires, "expires", "", "how long the link lives, e.g. 7d (default is never)")
+	sharesCreateCmd.Flags().Func("expires", "how long the link lives, e.g. 7d (default is never)", func(raw string) error {
+		window, err := config.ParseDuration(raw)
+		if err != nil {
+			return err
+		}
+		shareExpires = window
+		return nil
+	})
 	sharesCreateCmd.Flags().BoolVar(&sharePassword, "password", false, "require a password, read from a hidden prompt")
 	sharesCreateCmd.Flags().Var(&shareDownloads, "downloads", "Stop the link working after this many downloads (0 for no limit)")
 	sharesCreateCmd.Flags().BoolVar(&shareCreateJSON, "json", false, "Output the created share as JSON to stdout")
