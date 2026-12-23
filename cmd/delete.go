@@ -21,9 +21,10 @@ var deleteCmd = &cobra.Command{
 	Short:      "Delete a remote file or directory",
 	Long: `Deletes a remote path.
 
-A directory takes its contents with it, so the confirmation names how many entries
-are about to go. On a terminal it asks; without one it refuses unless --force is
-given, rather than prompting into a stdin that will never answer.`,
+A directory takes everything beneath it. The confirmation counts only the entries
+directly inside, not what its subdirectories hold. On a terminal it asks; without
+one it refuses unless --force is given, rather than prompting into a stdin that
+will never answer.`,
 	Example: `  ifiles delete /photos/blurry.jpg
   ifiles delete /tmp/scratch --force   no confirmation, for a script`,
 	Args:              cobra.ExactArgs(1),
@@ -60,7 +61,8 @@ given, rather than prompting into a stdin that will never answer.`,
 }
 
 // confirmDelete scales the friction to the blast radius: a file is one y/N, a
-// directory says what goes with it first.
+// directory says how many entries it holds first. The count is of its immediate
+// children, which is all that one listing carries.
 func confirmDelete(cmd *cobra.Command, remotePath string, info *filebrowser.Listing) error {
 	if rmForce {
 		return nil

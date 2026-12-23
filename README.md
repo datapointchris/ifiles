@@ -148,8 +148,9 @@ ifiles delete /tmp/scratch --force           # no confirmation, for a script
 is an existing directory means "into it". `search` queries the index the server already keeps, so
 it walks nothing. `mkdir` creates intermediate directories, because the server does.
 
-`delete` names how many entries a directory takes with it, and asks on a terminal. With no terminal
-it refuses unless `--force` is given, rather than prompting into a stdin that will never answer.
+`delete` asks on a terminal. For a directory it names how many entries sit directly inside, not
+counting what its subdirectories hold, and all of it is deleted. With no terminal it refuses unless
+`--force` is given, rather than prompting into a stdin that will never answer.
 
 ## `shares` — a link for someone with no account, printed alone on stdout
 
