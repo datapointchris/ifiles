@@ -269,7 +269,9 @@ func putDirectory(cmd *cobra.Command, client *filebrowser.Client, localRoot, rem
 func init() {
 	uploadCmd.Flags().BoolVar(&putOverride, "override", false, "replace an existing remote file")
 	uploadCmd.Flags().BoolVar(&putNoResume, "no-resume", false, "ignore a recorded offset and upload from the start")
-	uploadCmd.Flags().Func("chunk-size", "chunk size for this upload, e.g. 8MiB (default is 32MiB)", func(raw string) error {
+	// Whole MiB rather than config.FormatSize, whose "32.0M" the flag refuses.
+	chunkSizeUsage := fmt.Sprintf("chunk size for this upload, e.g. 8MiB (default is %dMiB)", config.DefaultChunkSize>>20)
+	uploadCmd.Flags().Func("chunk-size", chunkSizeUsage, func(raw string) error {
 		size, err := config.ParseSize(raw)
 		if err != nil {
 			return err
