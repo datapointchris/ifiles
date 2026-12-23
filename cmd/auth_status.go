@@ -100,7 +100,7 @@ different fixes.`,
 			if filebrowser.IsUnauthorized(err) && expiryErr == nil && expiry.Before(time.Now()) {
 				return finishStatus(cmd, report, fmt.Errorf(
 					"the stored token expired on %s; mint a new one in the web UI under Settings",
-					expiry.Local().Format(tokenTimeFormat)))
+					expiry.Local().Format(displayTimeFormat)))
 			}
 			return finishStatus(cmd, report, err)
 		}
@@ -133,10 +133,6 @@ different fixes.`,
 	},
 }
 
-// tokenTimeFormat is a date and minute. A token's lifetime is months, so the
-// only thing anyone reads off it is which day to act on.
-const tokenTimeFormat = "2006-01-02 15:04"
-
 // tokenExpiryText renders the expiry line, including the two cases where there
 // is no date to render. A token that cannot be decoded is reported as unknown
 // rather than as an error: it may well still authenticate, and the server is the
@@ -147,9 +143,9 @@ func tokenExpiryText(expiry time.Time, err error) string {
 	}
 	remaining := time.Until(expiry)
 	if remaining <= 0 {
-		return fmt.Sprintf("%s (expired)", expiry.Local().Format(tokenTimeFormat))
+		return fmt.Sprintf("%s (expired)", expiry.Local().Format(displayTimeFormat))
 	}
-	return fmt.Sprintf("%s (in %s)", expiry.Local().Format(tokenTimeFormat), humanizeDays(remaining))
+	return fmt.Sprintf("%s (in %s)", expiry.Local().Format(displayTimeFormat), humanizeDays(remaining))
 }
 
 // humanizeDays renders a remaining lifetime at the resolution it is acted on.

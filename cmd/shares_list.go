@@ -9,11 +9,6 @@ import (
 	"github.com/datapointchris/ifiles/filebrowser"
 )
 
-// shareTimeFormat is a minute-resolution local timestamp. A share's lifetime is
-// set in hours and days, so seconds are noise and a full RFC 3339 stamp costs a
-// column the path could have used.
-const shareTimeFormat = "2006-01-02 15:04"
-
 var (
 	shareListJSON  bool
 	shareListLimit limitFlag
@@ -155,7 +150,7 @@ func shareExpiryColumn(share filebrowser.Share) string {
 	case share.ExpiresAt().IsZero():
 		return "never"
 	default:
-		return share.ExpiresAt().Local().Format(shareTimeFormat)
+		return share.ExpiresAt().Local().Format(displayTimeFormat)
 	}
 }
 

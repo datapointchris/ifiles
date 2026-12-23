@@ -10,6 +10,12 @@ import (
 	"github.com/spf13/cobra"
 )
 
+// displayTimeFormat is how every command prints a time for a person: local, to
+// the minute. The times are when a file changed and when a token or a link
+// expires, so seconds are noise and a full RFC 3339 stamp costs a column that a
+// path could have used.
+const displayTimeFormat = "2006-01-02 15:04"
+
 // writef writes text for a person to read, without its terminal control
 // sequences. A file's name and a server's error message are whatever someone else
 // typed, and a terminal obeys an escape sequence in either: it can recolor, retitle

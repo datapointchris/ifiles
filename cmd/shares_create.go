@@ -85,7 +85,7 @@ when the recipient downloads it.`,
 		if expiry := share.ExpiresAt(); expiry.IsZero() {
 			infof(cmd, "Never expires; revoke it with `ifiles shares delete %s`.", share.Hash)
 		} else {
-			infof(cmd, "Expires %s.", expiry.Local().Format(shareTimeFormat))
+			infof(cmd, "Expires %s.", expiry.Local().Format(displayTimeFormat))
 		}
 		if share.HasPassword {
 			infof(cmd, "A password is required to open it.")
