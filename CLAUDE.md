@@ -65,8 +65,13 @@ the token, a header or a test stub attaches, once.
 - **The user's files** are read by `upload` and written by `download`, which streams into
   `<target>.ifilespart` and renames it when the transfer completes.
 
-ifiles' own code runs no subprocess. The keyring library does: `/usr/bin/security` on
-macOS, and `dbus-launch` on Linux when no session bus is running.
+ifiles' own code runs no subprocess. Two libraries do:
+
+- The keyring library runs `/usr/bin/security` on macOS, and `dbus-launch` on Linux when
+  no session bus is running.
+- `goselfupdate` runs `gh auth token` for a GitHub credential when neither `GITHUB_TOKEN`
+  nor `GH_TOKEN` is set. `GITHUB_TOKEN_COMMAND` names another command, and set to empty
+  runs none.
 
 ## Protocol details that will not be guessed correctly
 
@@ -181,9 +186,12 @@ GOOS=linux go build -o /tmp/ifiles . && docker run --rm -e IFILES_URL=https://fi
 
 ## `go-keyring` is accepted, and it reaches one entry
 
-`github.com/zalando/go-keyring` is the one dependency that reaches past this repo's own
-files. It reads and writes the OS credential store: Keychain on macOS, the Secret Service
-over D-Bus on Linux, Credential Manager on Windows.
+Two dependencies reach past this repo's own files. `github.com/datapointchris/goselfupdate`
+calls GitHub releases, and `ifiles update` has it replace the installed binary once the
+download matches the release's checksum. `github.com/zalando/go-keyring` reads and writes
+the OS credential store: Keychain on macOS, the Secret Service over D-Bus on Linux,
+Credential Manager on Windows. The rest of this section is about `go-keyring`, the one
+that holds a secret.
 
 - **What it reaches.** ifiles asks it for one service, `ifiles`, and one account per
   server URL. Each entry holds one FileBrowser API token. ifiles never asks it for
