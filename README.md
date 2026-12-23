@@ -47,8 +47,8 @@ several sources makes `auth login` stop and name them, and `--source` picks one.
 
 **When something does not work, run `ifiles auth status` first.** It checks reachability and
 authentication separately, because one 401 cannot say whether the server is down or the token
-expired. It reads the token's expiry before any network call, so `--json` reports the date even when
-the server is down. Without `--json`, a failed check prints only what failed.
+expired. It reads the token's expiry before any network call, so the date shows even when the
+server is down.
 
 ## The grammar
 

@@ -81,6 +81,9 @@ different fixes.`,
 		defer cancel()
 
 		if err := client.Health(ctx); err != nil {
+			if report.HasToken && !statusJSON {
+				outf(cmd, "Token expires: %s", tokenExpiryText(expiry, expiryErr))
+			}
 			return finishStatus(cmd, report, err)
 		}
 		report.Reachable = true
