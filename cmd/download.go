@@ -261,7 +261,8 @@ func getToFile(cmd *cobra.Command, client *filebrowser.Client, remotePath, targe
 
 func init() {
 	downloadCmd.Flags().StringVar(&getArchive, "archive", "",
-		"archive format for a directory: "+strings.Join(filebrowser.ArchiveFormats, " or "))
+		"archive format for a directory: "+strings.Join(filebrowser.ArchiveFormats, " or ")+
+			" (default is "+filebrowser.ArchiveZip+")")
 	mustCompleteFlag(downloadCmd, "archive", cobra.FixedCompletions(
 		filebrowser.ArchiveFormats,
 		cobra.ShellCompDirectiveNoFileComp,
