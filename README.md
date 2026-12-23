@@ -180,11 +180,11 @@ ifiles download /photos/2026-07-<TAB>           # a long filename is a Tab, not 
 ```
 
 Every remote position completes against the server. `list` and `mkdir` complete only directories,
-since a file in either position can only produce a failed command. `shares delete` completes the
-account's live share hashes, each described by its path. A directory arrives with a trailing slash
-and no trailing space, so a second Tab descends into it. Local positions, `upload`'s first argument
-and `download`'s second, fall through to the shell's own file completion. `--source` completes from
-the server's source list.
+since a file in either position can only produce a failed command. `shares delete` completes the hash
+of every share link the account can see, each described by its path. That includes an expired link
+and one whose file is gone. A directory arrives with a trailing slash and no trailing space, so a
+second Tab descends into it. Local positions, `upload`'s first argument and `download`'s second, fall
+through to the shell's own file completion. `--source` completes from the server's source list.
 
 Each Tab is a real request. The shell runs `ifiles __complete download /photos/` as a fresh process,
 so nothing can be held in memory between them. Listings are cached under

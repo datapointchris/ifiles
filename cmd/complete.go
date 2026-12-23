@@ -223,7 +223,9 @@ func completeSources(cmd *cobra.Command, _ []string, toComplete string) ([]strin
 	return names, cobra.ShellCompDirectiveNoFileComp
 }
 
-// completeShareHashes completes `shares delete` from the account's live links.
+// completeShareHashes completes `shares delete` from every link the account can
+// see. An expired link and one whose file is gone are offered too, because the
+// server keeps both until someone deletes them.
 //
 // Uncached, unlike the path completers. A share list is a handful of rows rather
 // than a directory of thousands, and the one thing a stale answer here would do
