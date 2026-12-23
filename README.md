@@ -47,8 +47,8 @@ several sources makes `auth login` stop and name them, and `--source` picks one.
 
 **When something does not work, run `ifiles auth status` first.** It checks reachability and
 authentication separately, because one 401 cannot say whether the server is down or the token
-expired. It reads the token's expiry before any network call, so the date shows even when the
-server is down.
+expired. It reads the token's expiry before any network call, so `--json` reports the date even when
+the server is down. Without `--json`, a failed check prints only what failed.
 
 ## The grammar
 
@@ -246,7 +246,8 @@ different file.
 - **No token management.** `POST` and `DELETE /api/auth/token` exist and an API token may call them.
   Minting and revoking are rare, and the *first* token has to come from the web UI regardless. A
   `tokens` namespace would duplicate a page nobody can avoid visiting. The question that does recur
-  is whether this machine's token is about to expire, and `auth status` answers it with no API call.
+  is whether this machine's token is about to expire. `auth status` reads that date from the token
+  itself, beside its check of the server.
 - **No TUI.** A browser UI already exists for browsing.
 
 ## The published API documentation is wrong in places that matter
