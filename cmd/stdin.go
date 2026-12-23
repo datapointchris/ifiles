@@ -11,7 +11,7 @@ import (
 )
 
 // readAllStdin drains stdin. It is readSecret's non-interactive path, taken when
-// stdin was requested, --no-input is set, or there is no terminal to prompt on.
+// stdin was requested or there is no terminal to prompt on.
 func readAllStdin() (string, error) {
 	data, err := io.ReadAll(os.Stdin)
 	if err != nil {
@@ -31,8 +31,8 @@ type secretPrompt struct {
 	Label string
 	// Missing is the error when nothing arrives through either channel.
 	Missing string
-	// NoInput is the error when --no-input rules the prompt out, and names the way
-	// a script supplies the value instead.
+	// NoInput is the error when --no-input rules out the prompt a terminal would
+	// get, and names the way to supply the value instead.
 	NoInput string
 }
 
@@ -41,9 +41,9 @@ type secretSource bool
 
 const (
 	// promptOrPipe prompts on a terminal and reads stdin when there is none.
+	// --no-input refuses the prompt and leaves the read alone.
 	promptOrPipe secretSource = false
-	// stdinRequested reads stdin even on a terminal, and is the one source
-	// --no-input allows.
+	// stdinRequested reads stdin even on a terminal, with or without --no-input.
 	stdinRequested secretSource = true
 )
 
@@ -55,11 +55,7 @@ const (
 // code — the one failure mode a caller cannot recover from.
 func readSecret(cmd *cobra.Command, prompt secretPrompt, source secretSource) (string, error) {
 	stdin := int(os.Stdin.Fd())
-	fromStdin := source == stdinRequested
-	if fromStdin || noInput || !term.IsTerminal(stdin) {
-		if noInput && !fromStdin {
-			return "", fmt.Errorf("%s", prompt.NoInput)
-		}
+	if source == stdinRequested || !term.IsTerminal(stdin) {
 		data, err := readAllStdin()
 		if err != nil {
 			return "", err
@@ -69,6 +65,9 @@ func readSecret(cmd *cobra.Command, prompt secretPrompt, source secretSource) (s
 			return "", fmt.Errorf("%s", prompt.Missing)
 		}
 		return secret, nil
+	}
+	if noInput {
+		return "", fmt.Errorf("%s", prompt.NoInput)
 	}
 
 	if prompt.Lead != "" {

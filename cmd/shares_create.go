@@ -106,7 +106,7 @@ func init() {
 		shareExpires = window
 		return nil
 	})
-	sharesCreateCmd.Flags().BoolVar(&sharePassword, "password", false, "require a password, read from a hidden prompt")
+	sharesCreateCmd.Flags().BoolVar(&sharePassword, "password", false, "require a password, read from a hidden prompt or from stdin")
 	sharesCreateCmd.Flags().Var(&shareDownloads, "downloads", "Stop the link working after this many downloads (0 for no limit)")
 	sharesCreateCmd.Flags().BoolVar(&shareCreateJSON, "json", false, "Output the created share as JSON to stdout")
 	// Suggestions, not the accepted set: ParseDuration takes any of these units,

@@ -175,7 +175,7 @@ func init() {
 	flags := rootCmd.PersistentFlags()
 	flags.StringVarP(&configPath, "config", "c", "", "path to config file (default is $XDG_CONFIG_HOME/ifiles/config.toml)")
 	flags.StringVar(&sourceFlag, "source", "", "Quantum source to address (default is the configured source)")
-	flags.BoolVar(&noInput, "no-input", false, "never prompt; fail naming the flag that would have answered")
+	flags.BoolVar(&noInput, "no-input", false, "never prompt; delete needs --force, and a token or password comes on stdin")
 	flags.Var(&timeoutFlag, "timeout", "Seconds to allow a transfer (0 for no limit)")
 
 	mustCompleteFlag(rootCmd, "source", completeSources)
