@@ -73,7 +73,14 @@ func moveOrCopy(cmd *cobra.Command, action remoteAction, src, dst string, overwr
 	if _, err := client.Stat(ctx, from); err != nil {
 		return err
 	}
-	if info, err := client.Stat(ctx, to); err == nil && info.IsDir() {
+	// Only a not-found says the destination is free to be the new name. Any other
+	// failure leaves it unknown, and with --override a guess could replace a
+	// directory.
+	info, err := client.Stat(ctx, to)
+	if err != nil && !filebrowser.IsNotFound(err) {
+		return fmt.Errorf("checking whether %s is a directory: %w", to, err)
+	}
+	if err == nil && info.IsDir() {
 		to = path.Join(to, path.Base(from))
 	}
 

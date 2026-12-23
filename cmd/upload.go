@@ -84,7 +84,10 @@ any, since a file there may differ from the local one. --override replaces them.
 			return putDirectory(cmd, client, localPath, remoteBase, chunkSize)
 		}
 
-		remotePath := resolveRemoteFile(cmd, client, remoteBase, filepath.Base(localPath))
+		remotePath, err := resolveRemoteFile(cmd, client, remoteBase, filepath.Base(localPath))
+		if err != nil {
+			return err
+		}
 		return putFile(cmd, client, localPath, remotePath, chunkSize)
 	},
 }
@@ -92,20 +95,23 @@ any, since a file there may differ from the local one. --override replaces them.
 // resolveRemoteFile decides whether the remote argument names a directory to
 // upload into or the destination filename itself, by asking the server. A path
 // that does not exist yet is taken as the filename, which is what makes
-// `upload file.txt /dir/renamed.txt` work without a flag.
-func resolveRemoteFile(cmd *cobra.Command, client *filebrowser.Client, remote, localName string) string {
+// `upload file.txt /dir/renamed.txt` work without a flag. Any other failure
+// leaves the question unanswered and is returned, because a guess could send the
+// file to a directory's own path.
+func resolveRemoteFile(cmd *cobra.Command, client *filebrowser.Client, remote, localName string) (string, error) {
 	remote = filebrowser.CleanPath(remote)
 
 	ctx, cancel := commandContext(cmd)
 	defer cancel()
 
-	if info, err := client.Stat(ctx, remote); err == nil && info.IsDir() {
-		return path.Join(remote, localName)
+	info, err := client.Stat(ctx, remote)
+	if err != nil && !filebrowser.IsNotFound(err) {
+		return "", fmt.Errorf("checking whether %s is a directory: %w", remote, err)
 	}
-	if remote == "/" {
-		return path.Join("/", localName)
+	if remote == "/" || (err == nil && info.IsDir()) {
+		return path.Join(remote, localName), nil
 	}
-	return remote
+	return remote, nil
 }
 
 // errRemoteExists marks the server's refusal to overwrite a file, which costs a
