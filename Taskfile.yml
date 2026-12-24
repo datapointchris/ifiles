@@ -71,7 +71,7 @@ tasks:
       - gofumpt -w .
 
   install:
-    desc: Install the dev build to ~/go/bin, where the release lives
+    desc: Install the dev build over the release, where go install writes
     deps: [build]
     cmds:
       - install -m 755 {{.BUILD_DIR}}/{{.BINARY_NAME}} {{.INSTALL_DIR}}/{{.BINARY_NAME}}
