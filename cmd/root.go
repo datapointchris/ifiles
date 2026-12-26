@@ -30,7 +30,10 @@ var (
 	timeoutFlag = countFlag{noun: "seconds"}
 )
 
-var rootCmd = &cobra.Command{
+// goclikit.AsNamespace marks the root as a command that only groups the verbs
+// below it. So `ifiles help nosuch` is refused as an unknown command with exit 2,
+// as `ifiles nosuch` is, rather than answered with the root's help at exit 0.
+var rootCmd = goclikit.AsNamespace(&cobra.Command{
 	Use:   "ifiles",
 	Short: "Move files in and out of a FileBrowser Quantum server from the terminal",
 	Long: `ifiles is a client for a FileBrowser Quantum server.
@@ -63,7 +66,7 @@ line can fix, and 1 for any other failure.`,
   ifiles search invoice               find a file without opening the browser`,
 	SilenceErrors: true,
 	SilenceUsage:  true,
-}
+})
 
 // Execute runs the command line in os.Args and exits the process: 0 on success,
 // 2 for a command line that was wrong, 1 for a run that failed.

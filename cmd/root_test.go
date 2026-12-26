@@ -38,6 +38,8 @@ func TestAnUnknownWordInAGroupIsRefusedWithOrWithoutHelp(t *testing.T) {
 		{"shares", "bogus", "--help"},
 		{"auth", "bogus"},
 		{"auth", "bogus", "--help"},
+		{"help", "nosuch"},
+		{"help", "shares", "bogus"},
 	} {
 		if err := runLine(t, args...); !errors.Is(err, goclikit.ErrUsage) {
 			t.Errorf("%v answered %v, want a usage error", args, err)
@@ -60,9 +62,9 @@ func TestAWrongFlagValueIsAUsageError(t *testing.T) {
 }
 
 func TestABareGroupShowsItsHelp(t *testing.T) {
-	for _, group := range []string{"shares", "auth"} {
-		if err := runLine(t, group); err != nil {
-			t.Errorf("bare %q failed: %v", group, err)
+	for _, args := range [][]string{{}, {"shares"}, {"auth"}, {"help"}, {"help", "shares"}} {
+		if err := runLine(t, args...); err != nil {
+			t.Errorf("%v failed: %v", args, err)
 		}
 	}
 }
