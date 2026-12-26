@@ -66,7 +66,7 @@ nobody should have to type.`,
 			return err
 		}
 
-		client, err := filebrowser.New(filebrowser.Options{BaseURL: url, Token: token, Source: cfg.Source})
+		client, err := clientFor(cfg, url, token)
 		if err != nil {
 			return err
 		}

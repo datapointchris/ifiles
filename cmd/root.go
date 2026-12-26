@@ -3,6 +3,7 @@ package cmd
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"os/signal"
 	"syscall"
@@ -213,15 +214,26 @@ func newClient() (*filebrowser.Client, *config.Config, error) {
 		return nil, nil, err
 	}
 
-	client, err := filebrowser.New(filebrowser.Options{
-		BaseURL: url,
-		Token:   token,
-		Source:  cfg.Source,
-	})
+	client, err := clientFor(cfg, url, token)
 	if err != nil {
 		return nil, nil, err
 	}
 	return client, cfg, nil
+}
+
+// clientFor builds a client for url from cfg's source and opt-in, and words a
+// refusal to send the token over plain http as what to change in which file.
+func clientFor(cfg *config.Config, url, token string) (*filebrowser.Client, error) {
+	client, err := filebrowser.New(filebrowser.Options{
+		BaseURL:                url,
+		Token:                  token,
+		Source:                 cfg.Source,
+		SendTokenOverPlainHTTP: cfg.SendTokenOverPlainHTTP,
+	})
+	if errors.Is(err, filebrowser.ErrTokenOverPlainHTTP) {
+		return nil, fmt.Errorf("%w; use an https url, or set send_token_over_plain_http = true beside url in %s to send it anyway", err, cfg.Path())
+	}
+	return client, err
 }
 
 // commandContext bounds a command with --timeout when one was given. Transfers

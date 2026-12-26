@@ -25,6 +25,11 @@ type Config struct {
 	Source    string `toml:"source"`
 	RemoteDir string `toml:"remote_dir,omitempty"`
 	ChunkSize string `toml:"chunk_size,omitempty"`
+	// SendTokenOverPlainHTTP sends the API token to an http:// url on another
+	// host, which is otherwise refused because the token would travel in
+	// cleartext. It has no environment equivalent, so opting in is written down
+	// beside the url it applies to.
+	SendTokenOverPlainHTTP bool `toml:"send_token_over_plain_http,omitempty"`
 
 	// path is where this config was read from, so Save and every error message
 	// name the file the user actually has to edit rather than the default.

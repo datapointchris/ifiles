@@ -214,6 +214,11 @@ chunk_size = "32MiB"    # must stay under the 100 MB request cap
 overrides both token stores. With those set, a script needs no file at all. `--config` reads a
 different file.
 
+Every request sends the API token, so ifiles refuses an `http://` url unless its host is this
+machine (`localhost`, `127.0.0.0/8` or `::1`). File Browser serves plain HTTP unless it is given a
+certificate. For such a server on a network, set `send_token_over_plain_http = true` beside `url`
+to send the token anyway. The key has no environment equivalent.
+
 ## Where it writes
 
 | Path | Holds | Losing it costs |

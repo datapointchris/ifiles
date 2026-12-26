@@ -14,6 +14,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"strings"
@@ -43,11 +44,22 @@ type Options struct {
 	// resource route requires it, so it is held on the client rather than
 	// threaded through each call.
 	Source string
+	// SendTokenOverPlainHTTP lets an http:// BaseURL on another host through.
+	// Every request carries the token, so such a URL sends it in cleartext. A
+	// File Browser on a network serves plain HTTP unless it is given a
+	// certificate, and this is how its user accepts that.
+	SendTokenOverPlainHTTP bool
 }
+
+// ErrTokenOverPlainHTTP is New refusing an http:// BaseURL whose host is not
+// this machine, with SendTokenOverPlainHTTP unset. Callers test for it with
+// errors.Is, so they can name the setting that opts in.
+var ErrTokenOverPlainHTTP = errors.New("the API token would cross the network in cleartext")
 
 // New returns a Client for opts. It refuses an empty BaseURL and one without an
 // http or https scheme, and makes no request: a bad token surfaces on the first
-// call.
+// call. An http:// BaseURL is refused with ErrTokenOverPlainHTTP unless its host
+// is loopback or opts.SendTokenOverPlainHTTP is set.
 func New(opts Options) (*Client, error) {
 	base := strings.TrimRight(opts.BaseURL, "/")
 	if base == "" {
@@ -59,6 +71,9 @@ func New(opts Options) (*Client, error) {
 	}
 	if parsed.Scheme != "http" && parsed.Scheme != "https" {
 		return nil, fmt.Errorf("server URL %q needs an http or https scheme", opts.BaseURL)
+	}
+	if parsed.Scheme == "http" && !opts.SendTokenOverPlainHTTP && !isLoopbackHost(parsed.Hostname()) {
+		return nil, fmt.Errorf("server URL %s is not https: %w", base, ErrTokenOverPlainHTTP)
 	}
 
 	return &Client{
@@ -77,6 +92,16 @@ func New(opts Options) (*Client, error) {
 		// upload that is mid-flight.
 		http: &http.Client{Transport: http.DefaultTransport.(*http.Transport).Clone()},
 	}, nil
+}
+
+// isLoopbackHost reports whether a URL's host names this machine, so a request
+// to it never crosses a network.
+func isLoopbackHost(host string) bool {
+	if strings.EqualFold(host, "localhost") {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
 }
 
 // BaseURL reports the root of the server this client talks to.

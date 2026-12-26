@@ -72,7 +72,7 @@ different fixes.`,
 			report.TokenExpires = expiry.Format(time.RFC3339)
 		}
 
-		client, err := filebrowser.New(filebrowser.Options{BaseURL: cfg.URL, Token: token, Source: cfg.Source})
+		client, err := clientFor(cfg, cfg.URL, token)
 		if err != nil {
 			return finishStatus(cmd, report, err)
 		}

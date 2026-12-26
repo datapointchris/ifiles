@@ -2,6 +2,7 @@ package filebrowser
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -138,6 +139,30 @@ func TestNewRejectsAURLWithoutAScheme(t *testing.T) {
 	for _, url := range []string{"", "files.example.com", "ftp://files.example.com"} {
 		if _, err := New(Options{BaseURL: url, Token: "t", Source: "files"}); err == nil {
 			t.Errorf("New(%q) succeeded, want an error", url)
+		}
+	}
+}
+
+// Every request carries the token, so this is whether it can leave the machine
+// in cleartext.
+func TestNewSendsTheTokenOverPlainHTTPOnlyToLoopbackOrWhenOptedIn(t *testing.T) {
+	t.Parallel()
+
+	for _, c := range []struct {
+		url      string
+		optedIn  bool
+		accepted bool
+	}{
+		{"http://files.example.com", false, false},
+		{"http://files.example.com", true, true},
+		{"http://localhost:8080", false, true},
+		{"http://127.0.0.2:8080", false, true},
+		{"http://[::1]:8080", false, true},
+		{"https://files.example.com", false, true},
+	} {
+		_, err := New(Options{BaseURL: c.url, Token: "t", Source: "files", SendTokenOverPlainHTTP: c.optedIn})
+		if refused := errors.Is(err, ErrTokenOverPlainHTTP); refused == c.accepted || (c.accepted && err != nil) {
+			t.Errorf("New(%q, opted in %v) returned %v, want accepted %v", c.url, c.optedIn, err, c.accepted)
 		}
 	}
 }
