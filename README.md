@@ -206,7 +206,7 @@ other two keys are optional.
 ```toml
 url = "https://files.example.com"
 source = "files"
-remote_dir = "/inbox"   # where `upload` sends things when no remote path is given; `/` when unset
+# remote_dir = "/inbox" # where `upload` sends things when no remote path is given; `/` when unset
 chunk_size = "32MiB"    # must stay under the 100 MB request cap
 ```
 
