@@ -9,14 +9,14 @@ vars:
   # PATH, would hide every later release.
   INSTALL_DIR:
     sh: 'bin=$(go env GOBIN); echo "${bin:-$(go env GOPATH | cut -d: -f1)/bin}"'
-  VERSION:
-    sh: git describe --tags --always --dirty 2>/dev/null || echo "dev"
+  # A local build stamps no version. It reports dev, because the release check
+  # in goselfupdate refuses the pseudo-version that go build records.
+  # git describe past a tag is valid semver, so it would pass as a release.
   COMMIT:
     sh: git rev-parse --short HEAD 2>/dev/null || echo "unknown"
   DATE:
     sh: date -u +%Y-%m-%dT%H:%M:%SZ
   LDFLAGS: >-
-    -X github.com/datapointchris/ifiles/cmd.version={{.VERSION}}
     -X github.com/datapointchris/ifiles/cmd.commit={{.COMMIT}}
     -X github.com/datapointchris/ifiles/cmd.date={{.DATE}}
 
