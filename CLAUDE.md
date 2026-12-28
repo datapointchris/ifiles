@@ -57,8 +57,8 @@ the token, a header or a test stub attaches, once.
   `keyringBackend` interface `auth.TokenStore` holds.
 - **Files ifiles owns** are each written by one type: the config by `config.Config.Save`,
   the fallback token file by `auth.fileStore.write`, the resume offsets by
-  `resume.Store.write`, and the completion listings by `completion.Cache.write`. The last
-  three each marshal their own bytes and hand them to `atomicfile.Write`, the one place a
+  `resume.Store.write`, and the completion listings by `completion.Cache.write`. All
+  four marshal their own bytes and hand them to `atomicfile.Write`, the one place a
   file is replaced owner-only through a temp file and a rename. The version check's
   `autoupdate-<machine>.json`, in the same state directory as the resume offsets, is the
   exception: the `goselfupdate` library writes it itself.

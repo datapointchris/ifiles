@@ -1,8 +1,8 @@
 // Package atomicfile replaces a file ifiles owns in one step, owner-only.
 //
-// Every file ifiles writes for itself is read back by a later run: the fallback
-// token, the resume offsets and the completion cache. A reader must see either
-// the old contents or the new ones, never half a file, so the bytes go to a temp
+// Every file ifiles writes for itself is read back by a later run: the config,
+// the fallback token, the resume offsets and the completion cache. A reader must
+// see either the old contents or the new ones, never half a file, so the bytes go to a temp
 // file in the target's own directory and are renamed over the target. A rename
 // within one directory is atomic on the filesystems ifiles runs on.
 package atomicfile

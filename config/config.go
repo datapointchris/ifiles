@@ -2,6 +2,7 @@
 package config
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"os"
@@ -10,6 +11,7 @@ import (
 
 	"github.com/BurntSushi/toml"
 
+	"github.com/datapointchris/ifiles/atomicfile"
 	"github.com/datapointchris/ifiles/xdg"
 )
 
@@ -94,20 +96,14 @@ func (c *Config) Path() string { return c.path }
 // uses this to persist the source name it discovers, so the source query
 // parameter that every resource call requires does not have to be typed.
 func (c *Config) Save() error {
-	if err := os.MkdirAll(filepath.Dir(c.path), 0o700); err != nil {
-		return fmt.Errorf("creating %s: %w", filepath.Dir(c.path), err)
-	}
-
-	file, err := os.OpenFile(c.path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
-	if err != nil {
-		return fmt.Errorf("writing %s: %w", c.path, err)
-	}
-	defer func() { _ = file.Close() }()
-
-	if err := toml.NewEncoder(file).Encode(c); err != nil {
+	var buf bytes.Buffer
+	if err := toml.NewEncoder(&buf).Encode(c); err != nil {
 		return fmt.Errorf("encoding %s: %w", c.path, err)
 	}
-	return file.Close()
+	if err := atomicfile.Write(c.path, ".config-*.toml", buf.Bytes()); err != nil {
+		return fmt.Errorf("writing %s: %w", c.path, err)
+	}
+	return nil
 }
 
 // Chunks reports the upload chunk size in bytes.
