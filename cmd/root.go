@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
+	"slices"
 	"syscall"
 	"time"
 
@@ -176,13 +177,37 @@ func init() {
 	)
 	cobrahelp.Install(rootCmd)
 
-	flags := rootCmd.PersistentFlags()
-	flags.StringVarP(&configPath, "config", "c", "", "path to config file (default is $XDG_CONFIG_HOME/ifiles/config.toml)")
-	flags.StringVar(&sourceFlag, "source", "", "Quantum source to address (default is the configured source)")
-	flags.BoolVar(&noInput, "no-input", false, "never prompt; delete needs --force, and a token or password comes on stdin")
-	flags.Var(&timeoutFlag, "timeout", "Seconds to allow a transfer (0 for no limit)")
+	registerSharedFlags()
+}
 
-	mustCompleteFlag(rootCmd, "source", completeSources)
+// registerSharedFlags puts each flag that several commands read on exactly the
+// commands that read it. Declared on the root instead, a flag would be listed
+// and accepted by version, help and completion too, which never read it, so a
+// caller would see it take no effect and no error.
+//
+// --config is read wherever the config is loaded. --source overrides the
+// configured source and --timeout bounds the requests, and every command that
+// talks to the server reads both. auth logout loads the config to find the
+// server, and sends no request. --no-input is read where a prompt can appear.
+func registerSharedFlags() {
+	serverCommands := []*cobra.Command{
+		listCmd, downloadCmd, readCmd, searchCmd,
+		uploadCmd, mkdirCmd, copyCmd, moveCmd, deleteCmd,
+		sourcesCmd, sharesCreateCmd, sharesListCmd, sharesDeleteCmd,
+		authLoginCmd, authStatusCmd,
+	}
+	for _, command := range append(slices.Clone(serverCommands), authLogoutCmd) {
+		command.Flags().StringVarP(&configPath, "config", "c", "", "path to config file (default is $XDG_CONFIG_HOME/ifiles/config.toml)")
+	}
+	for _, command := range serverCommands {
+		flags := command.Flags()
+		flags.StringVar(&sourceFlag, "source", "", "Quantum source to address (default is the configured source)")
+		flags.Var(&timeoutFlag, "timeout", "Seconds to allow the command's requests (0 for no limit)")
+		mustCompleteFlag(command, "source", completeSources)
+	}
+	for _, command := range []*cobra.Command{deleteCmd, authLoginCmd, sharesCreateCmd} {
+		command.Flags().BoolVar(&noInput, "no-input", false, "never prompt; delete needs --force, and a token or password comes on stdin")
+	}
 }
 
 // loadConfig reads the config, honoring --source as an override of the stored
