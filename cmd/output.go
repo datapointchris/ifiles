@@ -5,16 +5,22 @@ import (
 	"fmt"
 	"io"
 	"strings"
+	"time"
 
 	"github.com/datapointchris/gotermboard/terminalcontrol"
 	"github.com/spf13/cobra"
 )
 
-// displayTimeFormat is how every command prints a time for a person: local, to
-// the minute. The times are when a file changed and when a token or a link
-// expires, so seconds are noise and a full RFC 3339 stamp costs a column that a
-// path could have used.
-const displayTimeFormat = "2006-01-02 15:04"
+// displayTime is how every command prints a time for a person: in this
+// machine's zone, to the minute, with the zone's abbreviation, as
+// "2026-12-29 10:40 EST". The times are when a file changed and when a token or
+// a link expires, so seconds are noise and a full RFC 3339 stamp costs a column
+// that a path could have used. The abbreviation stays, because a bare clock time
+// reads as the reader's own zone even when it is not. Every view calls this one
+// function, so no two of them read differently.
+func displayTime(t time.Time) string {
+	return t.Local().Format("2006-01-02 15:04 MST")
+}
 
 // writef writes text for a person to read, without its terminal control
 // sequences. A file's name and a server's error message are whatever someone else

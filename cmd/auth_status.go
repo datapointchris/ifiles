@@ -25,7 +25,8 @@ type statusReport struct {
 	// TokenExpires is read out of the stored token rather than from the server,
 	// so it is populated even when the server is unreachable. Empty when the
 	// token is not a readable JWT, which is worth showing as a blank rather than
-	// as an error: the token may still work.
+	// as an error: the token may still work. It is the UTC instant in RFC 3339,
+	// because a program reads it and a machine's own offset means nothing there.
 	TokenExpires  string `json:"tokenExpires,omitempty"`
 	Reachable     bool   `json:"reachable"`
 	Authenticated bool   `json:"authenticated"`
@@ -69,7 +70,7 @@ different fixes.`,
 		// whether the problem is theirs.
 		expiry, expiryErr := auth.ExpiresAt(token)
 		if expiryErr == nil {
-			report.TokenExpires = expiry.Format(time.RFC3339)
+			report.TokenExpires = expiry.UTC().Format(time.RFC3339)
 		}
 
 		client, err := clientFor(cfg, cfg.URL, token)
@@ -100,7 +101,7 @@ different fixes.`,
 			if filebrowser.IsUnauthorized(err) && expiryErr == nil && expiry.Before(time.Now()) {
 				return finishStatus(cmd, report, fmt.Errorf(
 					"the stored token expired on %s; mint a new one in the web UI under Settings",
-					expiry.Local().Format(displayTimeFormat)))
+					displayTime(expiry)))
 			}
 			return finishStatus(cmd, report, err)
 		}
@@ -143,9 +144,9 @@ func tokenExpiryText(expiry time.Time, err error) string {
 	}
 	remaining := time.Until(expiry)
 	if remaining <= 0 {
-		return fmt.Sprintf("%s (expired)", expiry.Local().Format(displayTimeFormat))
+		return fmt.Sprintf("%s (expired)", displayTime(expiry))
 	}
-	return fmt.Sprintf("%s (in %s)", expiry.Local().Format(displayTimeFormat), humanizeDays(remaining))
+	return fmt.Sprintf("%s (in %s)", displayTime(expiry), humanizeDays(remaining))
 }
 
 // humanizeDays renders a remaining lifetime at the resolution it is acted on.

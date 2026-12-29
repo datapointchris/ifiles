@@ -108,7 +108,7 @@ UI's per-account setting.`,
 			if entry.IsDir() {
 				size = "-"
 			}
-			table.row(size, entry.Modified.Local().Format(displayTimeFormat), name(entry))
+			table.row(size, displayTime(entry.Modified), name(entry))
 		}
 		return table.flush()
 	},

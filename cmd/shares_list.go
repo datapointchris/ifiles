@@ -151,7 +151,7 @@ func shareExpiryColumn(share filebrowser.Share) string {
 	case share.ExpiresAt().IsZero():
 		return "never"
 	default:
-		return share.ExpiresAt().Local().Format(displayTimeFormat)
+		return displayTime(share.ExpiresAt())
 	}
 }
 
