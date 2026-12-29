@@ -19,9 +19,9 @@ file.
 Hosts with no keyring — WSL, containers, headless servers — get a 0600 file
 under the state directory instead, because the alternative is a tool that
 cannot run there at all. "auth status" reports which one a token came from.`,
-	Example: `  ifiles auth login              paste a token minted in the web UI
-  ifiles auth status             is the server up and the token still valid
-  ifiles auth logout             forget the token for this server`,
+	Example: `  ifiles auth login https://files.example.com   paste a token minted in the web UI
+  ifiles auth status                            is the server up and the token still valid
+  ifiles auth logout                            forget the token for this server`,
 })
 
 func init() {
