@@ -1,7 +1,9 @@
 package cmd
 
 import (
+	"errors"
 	"fmt"
+	"net/http"
 
 	"github.com/spf13/cobra"
 
@@ -49,7 +51,7 @@ why a one-character search reports an error rather than everything.`,
 
 		results, err := client.Search(ctx, request)
 		if err != nil {
-			return err
+			return searchRefusal(request, err)
 		}
 		matched := len(results)
 		results = limited(results, searchLimit)
@@ -136,6 +138,44 @@ func emptyMatches(request filebrowser.SearchRequest, reason matchesEmpty) string
 	// answer that keeps the reader looking rather than the one that closes.
 	return unaccounted
 }
+
+// searchRefusal words a 400 as the search that was refused, with the server's
+// reason and a listing of the same tree to browse instead. The route and method
+// say nothing to someone who typed a query. The reason is the server's alone:
+// it does not publish its minimum query length, so nothing here states one.
+//
+// The 400 stays wrapped, so explainRefusal can still find that the source,
+// rather than the query, was what the server refused. Any other error passes
+// through untouched.
+func searchRefusal(request filebrowser.SearchRequest, err error) error {
+	var apiErr *filebrowser.APIError
+	if !filebrowser.IsBadRequest(err) || !errors.As(err, &apiErr) {
+		return err
+	}
+	reason := apiErr.Message
+	if reason == "" {
+		reason = http.StatusText(apiErr.Status)
+	}
+	scope := request.Scope
+	if scope == "" {
+		scope = "/"
+	}
+	return &refusedSearch{
+		message: fmt.Sprintf("the server refused the search for %q: %s; browse instead with `ifiles list %s`",
+			request.Query, reason, scope),
+		cause: err,
+	}
+}
+
+// refusedSearch carries its own sentence and keeps the server's refusal
+// reachable for errors.As, which %w would do only by printing the route too.
+type refusedSearch struct {
+	message string
+	cause   error
+}
+
+func (e *refusedSearch) Error() string { return e.message }
+func (e *refusedSearch) Unwrap() error { return e.cause }
 
 func init() {
 	searchCmd.Flags().BoolVar(&searchJSON, "json", false, "Output matches as JSON to stdout")
