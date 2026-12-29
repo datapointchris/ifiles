@@ -80,10 +80,10 @@ which marks the command line rather than the run as the thing to fix.
 ## `auth` — a token minted in the browser, kept in the keyring, its expiry read locally
 
 ```bash
-ifiles auth login https://files.example.com   # paste a token minted in the web UI
-pass show ifiles | ifiles auth login -         # or read it from stdin, for a script
-ifiles auth status                             # is the server up, and is the token still valid
-ifiles auth logout                             # forget it here; revoking it is the web UI's job
+ifiles auth login https://files.example.com                      # paste a token minted in the web UI
+pass show ifiles | ifiles auth login https://files.example.com -  # or read it from stdin, for a script
+ifiles auth status                                                # is the server up, and is the token still valid
+ifiles auth logout                                                # forget it here; revoking it is the web UI's job
 ```
 
 Access is a long-lived API token. That works on an OIDC-only server, where there is no password to

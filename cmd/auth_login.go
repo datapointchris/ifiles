@@ -22,7 +22,7 @@ import (
 var errLoginNeedsURL = goclikit.UsageError(errors.New("give the server URL: `ifiles auth login https://files.example.com`"))
 
 var authLoginCmd = &cobra.Command{
-	Use:   "login [server-url]",
+	Use:   "login [server-url] [-]",
 	Short: "Store an API token for a server",
 	Long: `Stores an API token and records the server URL.
 
@@ -35,8 +35,8 @@ appears in shell history or in ps output. Login then calls the server to verify
 it, and records the source name it finds, which every later command needs and
 nobody should have to type.`,
 	Example: `  ifiles auth login https://files.example.com
-  ifiles auth login                       re-authenticate the configured server
-  pass show ifiles | ifiles auth login -  read the token from stdin`,
+  ifiles auth login                                                re-authenticate the configured server
+  pass show ifiles | ifiles auth login https://files.example.com -  read the token from stdin`,
 	// Two positionals, because the server URL and the "-" that redirects the token
 	// to stdin are independent: a first login from a script needs both.
 	Args: atMostOneServerURL,
@@ -61,7 +61,7 @@ nobody should have to type.`,
 			return errLoginNeedsURL
 		}
 
-		token, err := readToken(cmd, source)
+		token, err := readToken(cmd, source, url)
 		if err != nil {
 			return err
 		}
@@ -170,13 +170,15 @@ func chooseSource(cfg *config.Config, sources []filebrowser.Source) error {
 	return fmt.Errorf("server has %d sources; re-run with --source to pick one: %s", len(sources), strings.Join(names, ", "))
 }
 
-// readToken takes the token from stdin or a hidden prompt.
-func readToken(cmd *cobra.Command, source secretSource) (string, error) {
+// readToken takes the token from stdin or a hidden prompt. url is the server
+// the login is for, so the --no-input advice names it: on a machine with no
+// configured server, a command that dropped it would fail as printed.
+func readToken(cmd *cobra.Command, source secretSource, url string) (string, error) {
 	return readSecret(cmd, secretPrompt{
 		Lead:    "Paste the API token from the web UI (Settings, API tokens).",
 		Label:   "Token: ",
 		Missing: "no token given",
-		NoInput: "--no-input given; pass the token on stdin with `ifiles auth login -`",
+		NoInput: fmt.Sprintf("--no-input given; pass the token on stdin with `ifiles auth login %s -`", url),
 	}, source)
 }
 
