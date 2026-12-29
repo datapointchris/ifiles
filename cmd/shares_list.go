@@ -17,7 +17,8 @@ var (
 var sharesListCmd = &cobra.Command{
 	Use:   "list [path]",
 	Short: "List the share links this account can see",
-	Long: `Lists share links, newest information the server has on each.
+	Long: `Lists share links in path order, each with its expiry, download count and
+whether its file still exists.
 
 With no argument this is every link the account can see — an admin account sees
 everyone's, because the server branches on the user record rather than on a
